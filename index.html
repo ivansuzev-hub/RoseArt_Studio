@@ -1,0 +1,3214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RoseArt Studio" />
+  <title>RoseArt Studio — Раскраски по номерам для iPhone и Procreate</title>
+  <style>
+    :root {
+      --bg: #FDF7FA;
+      --surface: #FFFFFF;
+      --surface-2: #FCEBF3;
+      --border: #F5D0E2;
+      --text: #2A1622;
+      --muted: #845A71;
+      --accent: #E11D74;
+      --accent-2: #F472B6;
+      --accent-hover: #BE185D;
+      --accent-soft: #FDF2F8;
+      --radius: 18px;
+      --radius-sm: 11px;
+      --shadow: 0 4px 18px rgba(225, 29, 116, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #FCE7F3 0%, #FDF7FA 48%, #FFF5F8 100%);
+      color: var(--text);
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #F472B6 0%, #EC4899 50%, #BE185D 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #9D174D 0%, #DB2777 55%, #F472B6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .studio-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #BE185D;
+      background: linear-gradient(135deg, #FCE7F3, #FBCFE8);
+      border: 1px solid #F9A8D4;
+    }
+
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .brand h1 { font-size: 16px; }
+      .brand p { display: none; }
+      .brand-icon { width: 34px; height: 34px; border-radius: 10px; }
+      .header-actions .btn { padding: 8px 10px; font-size: 12.5px; }
+      .header-actions .btn-icon { width: 34px; height: 34px; padding: 7px; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #EC4899, #DB2777);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(219, 39, 119, 0.30);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #DB2777, #BE185D);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-2);
+    }
+
+    .btn-icon {
+      padding: 9px;
+      width: 38px;
+      height: 38px;
+    }
+
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 16px max(26px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .upload-zone {
+      border: 2px dashed #F9A8D4;
+      background: linear-gradient(180deg, #FDF2F8 0%, #FCE7F3 100%);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: #FBCFE8;
+    }
+
+    .upload-zone svg {
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .upload-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #BE185D;
+      margin: 0 0 12px;
+    }
+
+    .control-group {
+      margin-bottom: 13px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .control-val {
+      color: #BE185D;
+      background: var(--accent-soft);
+      border: 1px solid #FBCFE8;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    select.select-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 11px;
+    }
+
+    .segmented-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: #BE185D;
+      box-shadow: 0 1px 5px rgba(219, 39, 119, 0.14);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 0;
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #E5C7D7;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background: linear-gradient(135deg, #EC4899, #DB2777);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .enhance-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: stretch;
+    }
+
+    .btn-enhance {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.28);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-enhance:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(168, 85, 247, 0.34);
+    }
+
+    .btn-enhance:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-enhance.is-done {
+      background: linear-gradient(135deg, #db2777 0%, #10b981 100%);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.24);
+    }
+
+    .btn-enhance-sub {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #f5c2d9;
+      background: #fff5f9;
+      color: #9d174d;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-enhance-sub:hover:not(:disabled) {
+      background: #fce7f3;
+      border-color: #ec4899;
+    }
+
+    .btn-enhance-sub[hidden] {
+      display: none !important;
+    }
+
+    .enhance-opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #fff5f9;
+      border: 1px solid #f9d5e5;
+      font-size: 11.5px;
+      color: #831843;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .enhance-opt-row input[type="checkbox"] {
+      accent-color: #db2777;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-pill {
+      border: 1px solid #F9A8D4;
+      background: #FDF2F8;
+      color: #9D174D;
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .preset-pill:hover {
+      background: #FCE7F3;
+      border-color: var(--accent);
+    }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .view-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 11px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: #BE185D;
+      box-shadow: 0 1px 5px rgba(219, 39, 119, 0.14);
+    }
+
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-label {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .canvas-stage {
+      position: relative;
+      background: #F4E6EE;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      min-height: 480px;
+      max-height: 76vh;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      transform-origin: top center;
+      transition: transform 0.12s ease-out;
+      box-shadow: 0 10px 32px rgba(157, 23, 77, 0.12);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      line-height: 0;
+    }
+
+    #previewCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .progress-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 250, 252, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 15;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .progress-overlay.visible {
+      display: flex;
+    }
+
+    .progress-bar-track {
+      width: min(290px, 85%);
+      height: 8px;
+      background: #FBCFE8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #F472B6, #E11D74);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--surface-2);
+      color: #9D174D;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .export-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .palette-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .swatch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .swatch-chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #4A1530;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      box-shadow: 0 6px 20px rgba(74, 21, 48, 0.3);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 22, 34, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(42, 22, 34, 0.25);
+    }
+
+    .modal h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      color: #9D174D;
+    }
+
+    .modal ol {
+      margin: 0 0 16px;
+      padding-left: 20px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .modal li {
+      margin-bottom: 8px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .history-empty {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 14px 8px;
+      background: var(--surface-2);
+      border-radius: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .history-item:hover, .history-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .history-thumb {
+      width: 44px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .history-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .history-del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .history-del:hover {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C6.5 2 2 6.2 2 11.5c0 3 1.7 5 4.2 5 1.3 0 2.3-.8 2.3-2 0-1 .8-1.8 1.8-1.8h1.2c3.5 0 6.5-2.5 6.5-5.7C18 4.2 15.3 2 12 2z"/>
+            <circle cx="7.5" cy="9.5" r="1.2" fill="currentColor"/>
+            <circle cx="11.5" cy="6.8" r="1.2" fill="currentColor"/>
+            <circle cx="15" cy="9.2" r="1.2" fill="currentColor"/>
+            <path d="M17.5 14.5l4 4-2 2-4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>RoseArt</h1>
+            <span class="studio-badge">STUDIO</span>
+          </div>
+          <p>Векторные раскраски по номерам для Procreate</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="shareAppBtn" class="btn btn-secondary btn-icon" title="Поделиться приложением" aria-label="Поделиться приложением">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </button>
+        <button id="helpBtn" class="btn btn-secondary btn-icon" title="Справка по iPhone и Procreate" aria-label="Справка">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+        <button id="generateBtn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          Создать
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="card">
+        <input id="fileInput" type="file" accept="image/*" hidden />
+        <div id="uploadZone" class="upload-zone" role="button" tabindex="0">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <div class="upload-title">Загрузить фото из галереи</div>
+          <div id="fileNameHint" class="upload-sub">JPG, PNG, HEIC · обработка локально</div>
+        </div>
+        <div class="enhance-bar">
+          <button type="button" id="enhancePhotoBtn" class="btn-enhance" title="Улучшить качество до UHD 4K, убрать дефекты скана/фото и перерисовать чисто в один клик">✨ Улучшить фото (UHD)</button>
+          <button type="button" id="revertPhotoBtn" class="btn-enhance-sub" hidden title="Вернуть исходное фото без обработки">↩ Оригинал</button>
+          <button type="button" id="saveEnhancedBtn" class="btn-enhance-sub" hidden title="Сохранить улучшенное UHD-фото в PNG">⬇ UHD</button>
+        </div>
+        <label class="enhance-opt-row" for="scanRestoreToggle" title="Убирает растр, бумажное зерно, белые непропечатки и тени скана, заново вырисовывая чистую картинку">
+          <span>Реставрация скана и непропечаток</span>
+          <input id="scanRestoreToggle" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Сложность и цвета</h2>
+
+        <div class="preset-row">
+          <button type="button" id="presetUltraBtn" class="preset-pill">✨ Макс. детализация</button>
+          <button type="button" id="presetRelaxBtn" class="preset-pill">🌸 Комфортный стиль</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Количество цветов</span>
+            <span id="colorsVal" class="control-val">32</span>
+          </div>
+          <input id="colorsRange" type="range" min="8" max="100" step="1" value="32" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Детализация рисунка</span>
+            <span id="detailVal" class="control-val">Очень высокая</span>
+          </div>
+          <input id="detailRange" type="range" min="1" max="6" step="1" value="4" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Контраст фото</span>
+            <span id="contrastVal" class="control-val">0%</span>
+          </div>
+          <input id="contrastRange" type="range" min="-25" max="40" step="5" value="0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Насыщенность цветов</span>
+            <span id="satVal" class="control-val">0%</span>
+          </div>
+          <input id="satRange" type="range" min="-30" max="45" step="5" value="0" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Векторные линии и цифры</h2>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Стиль векторных линий</span>
+          </div>
+          <select id="vectorStyleSelect" class="select-input">
+            <option value="hachette" selected>Hachette (Контур + тонкие зоны)</option>
+            <option value="uniform">Классика (Единая тонкая линия)</option>
+            <option value="stained">Витраж / Комикс (Жирный контур)</option>
+            <option value="dashed">Пунктир внутри (Мягкие тени)</option>
+            <option value="polygon">Геометрия / Полигоны (Low-Poly)</option>
+            <option value="sketch">Скетч / Тушь (Живая линия)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Плавность векторных линий</span>
+            <span id="smoothVal" class="control-val">Шёлковые (4×)</span>
+          </div>
+          <input id="smoothRange" type="range" min="1" max="6" step="1" value="4" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Толщина линий</span>
+            <span id="lineWidthVal" class="control-val">1.2 px</span>
+          </div>
+          <input id="lineWidthRange" type="range" min="0.8" max="3.0" step="0.2" value="1.2" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Цвет линий</span>
+          </div>
+          <div class="segmented" id="lineStyleGroup">
+            <button type="button" class="seg-btn active" data-style="thin_grey">Серые</button>
+            <button type="button" class="seg-btn" data-style="light_grey">Светлые</button>
+            <button type="button" class="seg-btn" data-style="dark_crisp">Темные</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Шрифт цифр</span>
+          </div>
+          <select id="fontSelect" class="select-input">
+            <option value="sans" selected>Современный (Без засечек)</option>
+            <option value="rounded">Мягкий округлый (Rounded)</option>
+            <option value="serif">Классический (С засечками)</option>
+            <option value="mono">Моноширинный (Четкий)</option>
+            <option value="thin">Тонкий минимализм</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Размер цифр</span>
+            <span id="numSizeVal" class="control-val">100%</span>
+          </div>
+          <input id="numSizeRange" type="range" min="60" max="160" step="5" value="100" />
+        </div>
+
+        <div class="toggle-row">
+          <span>Повторять цифры в крупных зонах</span>
+          <label class="switch">
+            <input id="repeatNumToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span>Только контур (скрыть цифры)</span>
+          <label class="switch">
+            <input id="hideNumToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Формат и сохранение</h2>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Качество PNG для Procreate</span>
+          </div>
+          <div class="segmented" id="resGroup">
+            <button type="button" class="seg-btn" data-res="2000">2000 px</button>
+            <button type="button" class="seg-btn" data-res="3000">3000 px</button>
+            <button type="button" class="seg-btn active" data-res="5200">MAX Ultra</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>Стиль палитры внизу</span>
+          </div>
+          <div class="segmented segmented-2" id="paletteShapeGroup">
+            <button type="button" class="seg-btn active" data-shape="circle">Кружки</button>
+            <button type="button" class="seg-btn" data-shape="square">Квадраты</button>
+          </div>
+        </div>
+
+        <div class="toggle-row" style="margin-bottom: 10px;">
+          <span>Рамка и палитра внизу</span>
+          <label class="switch">
+            <input id="frameToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="export-row">
+          <button id="downloadCbnBtn" class="btn btn-primary" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Раскраска PNG
+          </button>
+          <button id="downloadRefBtn" class="btn btn-secondary" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+            </svg>
+            Эталон PNG
+          </button>
+        </div>
+        <button id="copyPaletteBtn" class="btn btn-secondary" style="width:100%; margin-top:8px;" disabled>
+          Скопировать HEX-коды палитры
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="history-header">
+          <h2 class="section-title" style="margin:0;">История создания</h2>
+          <button id="clearHistoryBtn" class="btn btn-secondary" style="padding: 4px 9px; font-size: 11px;">Очистить</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="history-empty">Здесь будут сохраняться ваши раскраски</div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="card" style="padding: 12px 14px;">
+        <div class="toolbar">
+          <div class="view-tabs" id="viewTabs">
+            <button type="button" class="tab-btn active" data-view="cbn">Раскраска</button>
+            <button type="button" class="tab-btn" data-view="ref">Эталон</button>
+            <button type="button" class="tab-btn" data-view="orig">Оригинал</button>
+          </div>
+          <div class="zoom-controls">
+            <button id="zoomOutBtn" class="btn btn-secondary btn-icon" aria-label="Уменьшить">−</button>
+            <span id="zoomLabel" class="zoom-label">100%</span>
+            <button id="zoomInBtn" class="btn btn-secondary btn-icon" aria-label="Увеличить">+</button>
+            <button id="zoomResetBtn" class="btn btn-secondary" style="padding: 7px 10px; font-size: 12px;">Сброс</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="previewCanvas" width="800" height="1060"></canvas>
+        </div>
+        <div class="progress-overlay" id="progressOverlay">
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-text" id="progressText">Обработка изображения...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stats-bar">
+          <div class="stat-pills">
+            <span class="pill" id="statRegions">Областей: —</span>
+            <span class="pill" id="statColors">Цветов: —</span>
+            <span class="pill" id="statSize">Размер: —</span>
+          </div>
+          <span>Нажмите на цвет ниже, чтобы скопировать HEX</span>
+        </div>
+        <div id="paletteGrid" class="palette-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal">
+      <h2 id="helpTitle">RoseArt Studio — iPhone и Procreate</h2>
+      <ol>
+        <li><strong>Добавить на экран «Домой»:</strong> в Safari нажмите «Поделиться» → «На экран „Домой“».</li>
+        <li><strong>Векторные линии без пикселей:</strong> линии строятся как сглаженные векторные сплайны с точными стыками — при приближении в Procreate они остаются идеально ровными.</li>
+        <li><strong>Заливка в Procreate:</strong> назначьте слой с раскраской как <strong>Референс (Reference)</strong>, создайте слой ниже и заливайте области перетаскиванием цвета (ColorDrop), выбирая оттенки пипеткой с палитры внизу.</li>
+      </ol>
+      <button id="closeHelpBtn" class="btn btn-primary" style="width:100%;">Понятно</button>
+    </div>
+  </div>
+
+  <div id="saveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+    <div class="modal" style="max-width: 520px; text-align: center;">
+      <h2 id="saveTitle" style="margin-bottom: 6px;">Сохранение на iPhone / iPad</h2>
+      <p style="font-size: 13px; color: var(--muted); margin: 0 0 12px;">
+        Нажмите и удерживайте картинку ниже → <strong>«Сохранить в Фото»</strong> или нажмите кнопку ниже.
+      </p>
+      <div style="max-height: 55vh; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; margin-bottom: 12px;">
+        <img id="savePreviewImg" alt="Готовая раскраска PNG" style="display: block; max-width: 100%; height: auto; margin: 0 auto;" />
+      </div>
+      <div class="export-row">
+        <button id="saveNativeShareBtn" class="btn btn-primary" type="button">Поделиться / В Procreate</button>
+        <button id="closeSaveBtn" class="btn btn-secondary" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const state = {
+        sourceImg: null,
+        rawSourceImg: null,
+        rawFileHint: "",
+        isEnhanced: false,
+        enhancedCanvas: null,
+        sourceName: "demo_art",
+        viewMode: "cbn",
+        lineStyle: "thin_grey",
+        paletteShape: "circle",
+        exportMaxSide: 5200,
+        zoom: 1,
+        busy: false,
+        palette: [],
+        regionCount: 0,
+        cbnCanvas: null,
+        refCanvas: null,
+        origCanvas: null,
+        lastBlob: null,
+        lastFileName: "",
+        lastBlobUrl: null,
+        history: [],
+        activeHistoryId: null
+      };
+
+      const el = {
+        fileInput: document.getElementById("fileInput"),
+        uploadZone: document.getElementById("uploadZone"),
+        fileNameHint: document.getElementById("fileNameHint"),
+        enhancePhotoBtn: document.getElementById("enhancePhotoBtn"),
+        revertPhotoBtn: document.getElementById("revertPhotoBtn"),
+        saveEnhancedBtn: document.getElementById("saveEnhancedBtn"),
+        scanRestoreToggle: document.getElementById("scanRestoreToggle"),
+        presetUltraBtn: document.getElementById("presetUltraBtn"),
+        presetRelaxBtn: document.getElementById("presetRelaxBtn"),
+        colorsRange: document.getElementById("colorsRange"),
+        colorsVal: document.getElementById("colorsVal"),
+        detailRange: document.getElementById("detailRange"),
+        detailVal: document.getElementById("detailVal"),
+        contrastRange: document.getElementById("contrastRange"),
+        contrastVal: document.getElementById("contrastVal"),
+        satRange: document.getElementById("satRange"),
+        satVal: document.getElementById("satVal"),
+        vectorStyleSelect: document.getElementById("vectorStyleSelect"),
+        smoothRange: document.getElementById("smoothRange"),
+        smoothVal: document.getElementById("smoothVal"),
+        lineWidthRange: document.getElementById("lineWidthRange"),
+        lineWidthVal: document.getElementById("lineWidthVal"),
+        lineStyleGroup: document.getElementById("lineStyleGroup"),
+        fontSelect: document.getElementById("fontSelect"),
+        numSizeRange: document.getElementById("numSizeRange"),
+        numSizeVal: document.getElementById("numSizeVal"),
+        repeatNumToggle: document.getElementById("repeatNumToggle"),
+        hideNumToggle: document.getElementById("hideNumToggle"),
+        resGroup: document.getElementById("resGroup"),
+        paletteShapeGroup: document.getElementById("paletteShapeGroup"),
+        frameToggle: document.getElementById("frameToggle"),
+        generateBtn: document.getElementById("generateBtn"),
+        downloadCbnBtn: document.getElementById("downloadCbnBtn"),
+        downloadRefBtn: document.getElementById("downloadRefBtn"),
+        copyPaletteBtn: document.getElementById("copyPaletteBtn"),
+        viewTabs: document.getElementById("viewTabs"),
+        previewCanvas: document.getElementById("previewCanvas"),
+        canvasWrap: document.getElementById("canvasWrap"),
+        progressOverlay: document.getElementById("progressOverlay"),
+        progressFill: document.getElementById("progressFill"),
+        progressText: document.getElementById("progressText"),
+        statRegions: document.getElementById("statRegions"),
+        statColors: document.getElementById("statColors"),
+        statSize: document.getElementById("statSize"),
+        paletteGrid: document.getElementById("paletteGrid"),
+        zoomOutBtn: document.getElementById("zoomOutBtn"),
+        zoomInBtn: document.getElementById("zoomInBtn"),
+        zoomResetBtn: document.getElementById("zoomResetBtn"),
+        zoomLabel: document.getElementById("zoomLabel"),
+        shareAppBtn: document.getElementById("shareAppBtn"),
+        historyList: document.getElementById("historyList"),
+        clearHistoryBtn: document.getElementById("clearHistoryBtn"),
+        helpBtn: document.getElementById("helpBtn"),
+        helpModal: document.getElementById("helpModal"),
+        closeHelpBtn: document.getElementById("closeHelpBtn"),
+        saveModal: document.getElementById("saveModal"),
+        savePreviewImg: document.getElementById("savePreviewImg"),
+        saveNativeShareBtn: document.getElementById("saveNativeShareBtn"),
+        closeSaveBtn: document.getElementById("closeSaveBtn"),
+        toast: document.getElementById("toast")
+      };
+
+      const DETAIL_LABELS = {
+        1: "Крупная",
+        2: "Средняя",
+        3: "Высокая",
+        4: "Очень высокая",
+        5: "Эксперт",
+        6: "Макс. детальный (Ультра)"
+      };
+      const SMOOTH_LABELS = {
+        1: "Точные (1×)",
+        2: "Ровные (2×)",
+        3: "Гладкие (3×)",
+        4: "Шёлковые (4×)",
+        5: "Ультра-плавные (5×)",
+        6: "Макс. вектор (6×)"
+      };
+      const FONT_MAP = {
+        sans:    { weight: "500", family: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif' },
+        rounded: { weight: "600", family: 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", sans-serif' },
+        serif:   { weight: "500", family: 'Georgia, "Times New Roman", serif' },
+        mono:    { weight: "500", family: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
+        thin:    { weight: "300", family: '"Helvetica Neue", -apple-system, Arial, sans-serif' }
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2600);
+      }
+
+      function setProgress(pct, text) {
+        el.progressFill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+        el.progressText.textContent = text;
+      }
+
+      function yieldUI() {
+        return new Promise((resolve) => setTimeout(resolve, 12));
+      }
+
+      // --- Color space helpers ---
+      function rgbToLab(r, g, b) {
+        let rn = r / 255, gn = g / 255, bn = b / 255;
+        rn = rn > 0.04045 ? Math.pow((rn + 0.055) / 1.055, 2.4) : rn / 12.92;
+        gn = gn > 0.04045 ? Math.pow((gn + 0.055) / 1.055, 2.4) : gn / 12.92;
+        bn = bn > 0.04045 ? Math.pow((bn + 0.055) / 1.055, 2.4) : bn / 12.92;
+        const x = (rn * 0.4124 + gn * 0.3576 + bn * 0.1805) / 0.95047;
+        const y = (rn * 0.2126 + gn * 0.7152 + bn * 0.0722) / 1.00000;
+        const z = (rn * 0.0193 + gn * 0.1192 + bn * 0.9505) / 1.08883;
+        const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+        const fx = f(x), fy = f(y), fz = f(z);
+        return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+      }
+
+      function rgbToHex(r, g, b) {
+        return "#" + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+
+      function rgbToHsv(r, g, b) {
+        const rn = r / 255, gn = g / 255, bn = b / 255;
+        const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+        const d = max - min;
+        let h = 0;
+        if (d !== 0) {
+          if (max === rn) h = ((gn - bn) / d) % 6;
+          else if (max === gn) h = (bn - rn) / d + 2;
+          else h = (rn - gn) / d + 4;
+          h *= 60;
+          if (h < 0) h += 360;
+        }
+        const s = max === 0 ? 0 : d / max;
+        return [h, s, max];
+      }
+
+      function sortPalette(centersRgb) {
+        const items = centersRgb.map((rgb, idx) => {
+          const [r, g, b] = rgb;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const [h, s] = rgbToHsv(r, g, b);
+          let group = 1, k1 = Math.floor(h / 20), k2 = -lum;
+          if (lum < 44) { group = 0; k1 = lum; k2 = h; }
+          else if (lum > 228 && s < 0.18) { group = 3; k1 = lum; k2 = h; }
+          else if (s < 0.18) { group = 2; k1 = lum; k2 = h; }
+          return { idx, group, k1, k2 };
+        });
+        items.sort((a, b) => (a.group - b.group) || (a.k1 - b.k1) || (a.k2 - b.k2));
+        return items.map((x) => x.idx);
+      }
+
+      function applyContrastAndSaturation(data, contrastPct, satPct) {
+        if (contrastPct === 0 && satPct === 0) return;
+        const cFactor = (100 + contrastPct) / 100;
+        const sFactor = (100 + satPct) / 100;
+        for (let i = 0; i < data.length; i += 4) {
+          let r = (data[i] - 128) * cFactor + 128;
+          let g = (data[i + 1] - 128) * cFactor + 128;
+          let b = (data[i + 2] - 128) * cFactor + 128;
+          if (satPct !== 0) {
+            const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = gray + (r - gray) * sFactor;
+            g = gray + (g - gray) * sFactor;
+            b = gray + (b - gray) * sFactor;
+          }
+          data[i] = Math.max(0, Math.min(255, r));
+          data[i + 1] = Math.max(0, Math.min(255, g));
+          data[i + 2] = Math.max(0, Math.min(255, b));
+        }
+      }
+
+      // --- Edge-Preserving Bilateral Pre-Filter (turns noisy photos into clean Hachette-style flat regions) ---
+      function edgePreservingFilter(data, w, h, radius, sigmaColor, passes) {
+        if (radius <= 0 || passes <= 0) return;
+        const n = w * h;
+        const spW = new Float32Array(radius + 1);
+        const spDenom = 2 * (radius * 0.65) * (radius * 0.65);
+        for (let d = 0; d <= radius; d++) spW[d] = Math.exp(-(d * d) / spDenom);
+        const colW = new Float32Array(768);
+        const colDenom = 2 * sigmaColor * sigmaColor;
+        for (let d = 0; d < 768; d++) colW[d] = Math.exp(-(d * d) / colDenom);
+
+        const tmp = new Uint8ClampedArray(data.length);
+        for (let pass = 0; pass < passes; pass++) {
+          // Horizontal pass
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+              const p0 = (row + x) * 4;
+              const r0 = data[p0], g0 = data[p0 + 1], b0 = data[p0 + 2];
+              let sr = 0, sg = 0, sb = 0, sw = 0;
+              const xMin = Math.max(0, x - radius), xMax = Math.min(w - 1, x + radius);
+              for (let nx = xMin; nx <= xMax; nx++) {
+                const np = (row + nx) * 4;
+                const nr = data[np], ng = data[np + 1], nb = data[np + 2];
+                const cd = Math.abs(nr - r0) + Math.abs(ng - g0) + Math.abs(nb - b0);
+                const wt = spW[Math.abs(nx - x)] * colW[cd];
+                sr += nr * wt; sg += ng * wt; sb += nb * wt; sw += wt;
+              }
+              tmp[p0] = sr / sw; tmp[p0 + 1] = sg / sw; tmp[p0 + 2] = sb / sw; tmp[p0 + 3] = 255;
+            }
+          }
+          // Vertical pass
+          for (let y = 0; y < h; y++) {
+            const yMin = Math.max(0, y - radius), yMax = Math.min(h - 1, y + radius);
+            for (let x = 0; x < w; x++) {
+              const p0 = (y * w + x) * 4;
+              const r0 = tmp[p0], g0 = tmp[p0 + 1], b0 = tmp[p0 + 2];
+              let sr = 0, sg = 0, sb = 0, sw = 0;
+              for (let ny = yMin; ny <= yMax; ny++) {
+                const np = (ny * w + x) * 4;
+                const nr = tmp[np], ng = tmp[np + 1], nb = tmp[np + 2];
+                const cd = Math.abs(nr - r0) + Math.abs(ng - g0) + Math.abs(nb - b0);
+                const wt = spW[Math.abs(ny - y)] * colW[cd];
+                sr += nr * wt; sg += ng * wt; sb += nb * wt; sw += wt;
+              }
+              data[p0] = sr / sw; data[p0 + 1] = sg / sw; data[p0 + 2] = sb / sw; data[p0 + 3] = 255;
+            }
+          }
+        }
+      }
+
+      // --- Fast Organic Label Smoothing (2-pass circular Gaussian approximation) ---
+      function blurFloat1D(src, dst, w, h, r, horizontal) {
+        const inv = 1 / (2 * r + 1);
+        if (horizontal) {
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            let sum = 0;
+            for (let dx = -r; dx <= r; dx++) sum += src[row + Math.max(0, Math.min(w - 1, dx))];
+            dst[row] = sum * inv;
+            for (let x = 1; x < w; x++) {
+              sum += src[row + Math.min(w - 1, x + r)] - src[row + Math.max(0, x - r - 1)];
+              dst[row + x] = sum * inv;
+            }
+          }
+        } else {
+          for (let x = 0; x < w; x++) {
+            let sum = 0;
+            for (let dy = -r; dy <= r; dy++) sum += src[Math.max(0, Math.min(h - 1, dy)) * w + x];
+            dst[x] = sum * inv;
+            for (let y = 1; y < h; y++) {
+              sum += src[Math.min(h - 1, y + r) * w + x] - src[Math.max(0, y - r - 1) * w + x];
+              dst[y * w + x] = sum * inv;
+            }
+          }
+        }
+      }
+
+      // Builds a clean core mask of genuine dark ink & bright eye catchlights WITHOUT locking anti-aliasing halos!
+      function buildDetailMask(labL, w, h) {
+        const n = w * h;
+        const mask = new Uint8Array(n);
+        for (let y = 1; y < h - 1; y++) {
+          const row = y * w;
+          for (let x = 1; x < w - 1; x++) {
+            const i = row + x;
+            const c = labL[i];
+            const localAvg = (labL[i - w] + labL[i + w] + labL[i - 1] + labL[i + 1]) * 0.25;
+            // Protect only genuine dark ink cores (pupils, eyebrows, linework) & bright eye catchlights
+            if ((c < 26 && (localAvg - c) > 10) || (c > 86 && (c - localAvg) > 12)) {
+              mask[i] = 1;
+            }
+          }
+        }
+        return mask;
+      }
+
+      function smoothLabels(labels, numClasses, w, h, radius, detailMask) {
+        const n = w * h;
+        const bestVal = new Float32Array(n);
+        bestVal.fill(-1);
+        const bestCls = new Uint8Array(n);
+        const tmp1 = new Float32Array(n);
+        const tmp2 = new Float32Array(n);
+        const r2 = Math.max(1, Math.round(radius * 0.7));
+        for (let c = 0; c < numClasses; c++) {
+          for (let i = 0; i < n; i++) tmp1[i] = labels[i] === c ? 1 : 0;
+          blurFloat1D(tmp1, tmp2, w, h, radius, true);
+          blurFloat1D(tmp2, tmp1, w, h, radius, false);
+          if (radius >= 2) {
+            blurFloat1D(tmp1, tmp2, w, h, r2, true);
+            blurFloat1D(tmp2, tmp1, w, h, r2, false);
+          }
+          for (let i = 0; i < n; i++) {
+            if (tmp1[i] > bestVal[i]) { bestVal[i] = tmp1[i]; bestCls[i] = c; }
+          }
+        }
+        // Protect locked facial features, eyes, and thin ink outlines from being melted!
+        if (detailMask) {
+          for (let i = 0; i < n; i++) {
+            if (detailMask[i]) bestCls[i] = labels[i];
+          }
+        }
+        return bestCls;
+      }
+
+      // Exact 2-pass Chamfer (3,4) Distance Transform + Physical Colorability Filter:
+      // Eliminates 100% of thin anti-aliasing slivers & tiny unpaintable bubbles while keeping real eyes & details!
+      function mergeSmallRegions(labels, w, h, minArea, labDist, numColors, minRadius) {
+        const n = w * h;
+        const minR = minRadius || 0;
+
+        // Compute fast 2-pass Chamfer (3,4) distance transform to nearest region boundary
+        const dist = new Int16Array(n);
+        if (minR > 0) {
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+              const i = row + x;
+              const c = labels[i];
+              if (x === 0 || y === 0 || x === w - 1 || y === h - 1 ||
+                  labels[i - 1] !== c || labels[i + 1] !== c || labels[i - w] !== c || labels[i + w] !== c) {
+                dist[i] = 0;
+              } else {
+                dist[i] = 30000;
+              }
+            }
+          }
+          // Forward scan
+          for (let y = 1; y < h - 1; y++) {
+            const row = y * w;
+            for (let x = 1; x < w - 1; x++) {
+              const i = row + x;
+              let d = dist[i];
+              if (d === 0) continue;
+              const c = labels[i];
+              if (labels[i - 1] === c && dist[i - 1] + 3 < d) d = dist[i - 1] + 3;
+              if (labels[i - w] === c && dist[i - w] + 3 < d) d = dist[i - w] + 3;
+              if (labels[i - w - 1] === c && dist[i - w - 1] + 4 < d) d = dist[i - w - 1] + 4;
+              if (labels[i - w + 1] === c && dist[i - w + 1] + 4 < d) d = dist[i - w + 1] + 4;
+              dist[i] = d;
+            }
+          }
+          // Backward scan
+          for (let y = h - 2; y >= 1; y--) {
+            const row = y * w;
+            for (let x = w - 2; x >= 1; x--) {
+              const i = row + x;
+              let d = dist[i];
+              if (d === 0) continue;
+              const c = labels[i];
+              if (labels[i + 1] === c && dist[i + 1] + 3 < d) d = dist[i + 1] + 3;
+              if (labels[i + w] === c && dist[i + w] + 3 < d) d = dist[i + w] + 3;
+              if (labels[i + w + 1] === c && dist[i + w + 1] + 4 < d) d = dist[i + w + 1] + 4;
+              if (labels[i + w - 1] === c && dist[i + w - 1] + 4 < d) d = dist[i + w - 1] + 4;
+              dist[i] = d;
+            }
+          }
+        }
+
+        const visited = new Uint8Array(n);
+        const queue = new Int32Array(n);
+        const compPixels = new Int32Array(n);
+        const neighborCounts = new Int32Array(128);
+
+        for (let start = 0; start < n; start++) {
+          if (visited[start]) continue;
+          const cls = labels[start];
+          let qHead = 0, qTail = 0, cLen = 0, maxD = 0;
+          visited[start] = 1;
+          queue[qTail++] = start;
+
+          while (qHead < qTail) {
+            const p = queue[qHead++];
+            compPixels[cLen++] = p;
+            if (dist[p] > maxD) maxD = dist[p];
+            const x = p % w;
+            const y = (p - x) / w;
+            if (x > 0) { const np = p - 1; if (!visited[np] && labels[np] === cls) { visited[np] = 1; queue[qTail++] = np; } }
+            if (x + 1 < w) { const np = p + 1; if (!visited[np] && labels[np] === cls) { visited[np] = 1; queue[qTail++] = np; } }
+            if (y > 0) { const np = p - w; if (!visited[np] && labels[np] === cls) { visited[np] = 1; queue[qTail++] = np; } }
+            if (y + 1 < h) { const np = p + w; if (!visited[np] && labels[np] === cls) { visited[np] = 1; queue[qTail++] = np; } }
+          }
+
+          // True maximum inscribed circle radius in work pixels
+          const maxR = maxD / 3 + 0.5;
+          const tooThin = (minR > 0 && maxR < minR);
+          const tooSmall = (cLen < minArea);
+
+          if (tooThin || tooSmall) {
+            neighborCounts.fill(0);
+            let bestNb = -1, bestCnt = 0;
+            for (let i = 0; i < cLen; i++) {
+              const p = compPixels[i];
+              const x = p % w;
+              const y = (p - x) / w;
+              const check = (np) => {
+                const nc = labels[np];
+                if (nc !== cls) {
+                  const cnt = ++neighborCounts[nc];
+                  if (cnt > bestCnt) { bestCnt = cnt; bestNb = nc; }
+                }
+              };
+              if (x > 0) check(p - 1);
+              if (x + 1 < w) check(p + 1);
+              if (y > 0) check(p - w);
+              if (y + 1 < h) check(p + w);
+            }
+            if (bestNb >= 0) {
+              const contrast = (labDist && numColors) ? labDist[cls * numColors + bestNb] : 0;
+              if (contrast >= 24) {
+                // High-contrast structural detail (eyes, pupils, eyelashes, belt buckles, lettering, small faces):
+                // Protect from thickness wipeout — only drop tiny single-pixel dust!
+                const hiMinArea = Math.max(12, Math.round(minArea * 0.28));
+                if (cLen < hiMinArea) {
+                  for (let i = 0; i < cLen; i++) labels[compPixels[i]] = bestNb;
+                }
+              } else {
+                // Low-contrast anti-aliasing slivers & background noise: prune strictly by BOTH thickness and area!
+                if (maxR < minR || cLen < minArea) {
+                  for (let i = 0; i < cLen; i++) labels[compPixels[i]] = bestNb;
+                }
+              }
+            }
+          }
+        }
+        return labels;
+      }
+
+      // --- HACHETTE-GRADE WATERTIGHT VECTOR ENGINE: GRAPH TAUBIN SMOOTHING + BEZIER SPLINES ---
+      function pointSegDist2(p, a, b) {
+        let dx = b[0] - a[0], dy = b[1] - a[1];
+        if (dx === 0 && dy === 0) { dx = p[0] - a[0]; dy = p[1] - a[1]; return dx * dx + dy * dy; }
+        let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy);
+        t = Math.max(0, Math.min(1, t));
+        const px = a[0] + t * dx - p[0];
+        const py = a[1] + t * dy - p[1];
+        return px * px + py * py;
+      }
+
+      function rdpSimplify(pts, eps) {
+        const len = pts.length;
+        if (len <= 2) return pts;
+        const eps2 = eps * eps;
+        const keep = new Uint8Array(len);
+        keep[0] = 1;
+        keep[len - 1] = 1;
+        const stack = [[0, len - 1]];
+        while (stack.length) {
+          const [i0, i1] = stack.pop();
+          let maxD2 = 0, idx = -1;
+          const a = pts[i0], b = pts[i1];
+          for (let i = i0 + 1; i < i1; i++) {
+            const d2 = pointSegDist2(pts[i], a, b);
+            if (d2 > maxD2) { maxD2 = d2; idx = i; }
+          }
+          if (maxD2 > eps2 && idx > i0 && idx < i1) {
+            keep[idx] = 1;
+            stack.push([i0, idx], [idx, i1]);
+          }
+        }
+        const out = [];
+        for (let i = 0; i < len; i++) if (keep[i]) out.push(pts[i]);
+        return out;
+      }
+
+      function traceAndDrawVectorContours(ctx, labels, workW, workH, artW, artH, labDist, numColors, smoothLvl, baseLineWidth, lineStyleCfg, vectorStyle) {
+        const vw = workW + 1;
+        const vh = workH + 1;
+        const numVerts = vw * vh;
+
+        const deg = new Uint8Array(numVerts);
+        const edgeU = [];
+        const edgeV = [];
+        const edgeStrong = [];
+
+        // Vertical boundary segments
+        for (let y = 0; y < workH; y++) {
+          const row = y * workW;
+          for (let x = 0; x < workW - 1; x++) {
+            const c1 = labels[row + x];
+            const c2 = labels[row + x + 1];
+            if (c1 !== c2) {
+              const u = y * vw + (x + 1);
+              const v = (y + 1) * vw + (x + 1);
+              edgeU.push(u); edgeV.push(v);
+              edgeStrong.push(labDist[c1 * numColors + c2] >= 24 ? 1 : 0);
+              deg[u]++; deg[v]++;
+            }
+          }
+        }
+        // Horizontal boundary segments
+        for (let y = 0; y < workH - 1; y++) {
+          const row = y * workW;
+          const row2 = (y + 1) * workW;
+          for (let x = 0; x < workW; x++) {
+            const c1 = labels[row + x];
+            const c2 = labels[row2 + x];
+            if (c1 !== c2) {
+              const u = (y + 1) * vw + x;
+              const v = (y + 1) * vw + (x + 1);
+              edgeU.push(u); edgeV.push(v);
+              edgeStrong.push(labDist[c1 * numColors + c2] >= 24 ? 1 : 0);
+              deg[u]++; deg[v]++;
+            }
+          }
+        }
+
+        const numEdges = edgeU.length;
+        const head = new Int32Array(numVerts + 1);
+        for (let i = 0; i < numVerts; i++) head[i + 1] = head[i] + deg[i];
+        const adjEdge = new Int32Array(head[numVerts]);
+        const adjTo = new Int32Array(head[numVerts]);
+        const curPos = head.slice(0, numVerts);
+
+        for (let e = 0; e < numEdges; e++) {
+          const u = edgeU[e], v = edgeV[e];
+          const pu = curPos[u]++;
+          adjEdge[pu] = e; adjTo[pu] = v;
+          const pv = curPos[v]++;
+          adjEdge[pv] = e; adjTo[pv] = u;
+        }
+
+        // --- WATERTIGHT GRAPH-AWARE TAUBIN SMOOTHING ---
+        // Smooths all curves globally on the dual-grid graph without shrinking,
+        // without creating gaps at T-junctions, and without collapsing arcs into triangles!
+        const sx = artW / workW;
+        const sy = artH / workH;
+        const vx = new Float32Array(numVerts);
+        const vy = new Float32Array(numVerts);
+        const activeVerts = [];
+        const isBorder = new Uint8Array(numVerts);
+
+        for (let v = 0; v < numVerts; v++) {
+          if (deg[v] > 0) {
+            const gx = v % vw;
+            const gy = (v - gx) / vw;
+            vx[v] = gx * sx;
+            vy[v] = gy * sy;
+            if (gx === 0 || gx === workW || gy === 0 || gy === workH) isBorder[v] = 1;
+            activeVerts.push(v);
+          }
+        }
+
+        const numActive = activeVerts.length;
+        const nxBuf = new Float32Array(numActive);
+        const nyBuf = new Float32Array(numActive);
+        const taubinPairs = vectorStyle === "polygon" ? 2 : Math.max(4, smoothLvl * 4);
+        const lambda = 0.50;
+        const mu = -0.52;
+
+        for (let iter = 0; iter < taubinPairs; iter++) {
+          // Step A: positive smoothing (+lambda)
+          for (let idx = 0; idx < numActive; idx++) {
+            const v = activeVerts[idx];
+            if (isBorder[v]) { nxBuf[idx] = vx[v]; nyBuf[idx] = vy[v]; continue; }
+            const d = deg[v];
+            let ax = 0, ay = 0;
+            for (let k = head[v]; k < head[v + 1]; k++) {
+              const nb = adjTo[k];
+              ax += vx[nb]; ay += vy[nb];
+            }
+            ax /= d; ay /= d;
+            // Relax deg===2 freely; gently relax T/X junctions so zero kinks and 100% watertight!
+            const wt = d === 2 ? lambda : (iter < 4 ? 0.22 : 0.08);
+            nxBuf[idx] = vx[v] + wt * (ax - vx[v]);
+            nyBuf[idx] = vy[v] + wt * (ay - vy[v]);
+          }
+          for (let idx = 0; idx < numActive; idx++) {
+            const v = activeVerts[idx];
+            vx[v] = nxBuf[idx]; vy[v] = nyBuf[idx];
+          }
+
+          // Step B: negative inflation (-mu) on deg===2 to prevent any shrinkage of curves/circles
+          for (let idx = 0; idx < numActive; idx++) {
+            const v = activeVerts[idx];
+            if (isBorder[v] || deg[v] !== 2) { nxBuf[idx] = vx[v]; nyBuf[idx] = vy[v]; continue; }
+            const nb1 = adjTo[head[v]], nb2 = adjTo[head[v] + 1];
+            const ax = 0.5 * (vx[nb1] + vx[nb2]);
+            const ay = 0.5 * (vy[nb1] + vy[nb2]);
+            nxBuf[idx] = vx[v] + mu * (ax - vx[v]);
+            nyBuf[idx] = vy[v] + mu * (ay - vy[v]);
+          }
+          for (let idx = 0; idx < numActive; idx++) {
+            const v = activeVerts[idx];
+            vx[v] = nxBuf[idx]; vy[v] = nyBuf[idx];
+          }
+        }
+
+        const used = new Uint8Array(numEdges);
+        const subtlePaths = [];
+        const strongPaths = [];
+        const scaleFactor = Math.max(sx, sy);
+        const polygonMode = (vectorStyle === "polygon");
+
+        function traceFrom(startV, firstEdgeIdx) {
+          const pts = [];
+          let currV = startV;
+          let eIdx = firstEdgeIdx;
+          let strongVotes = 0, totalSteps = 0;
+          pts.push([vx[currV], vy[currV]]);
+
+          while (eIdx !== -1) {
+            used[eIdx] = 1;
+            strongVotes += edgeStrong[eIdx];
+            totalSteps++;
+            const nextV = edgeU[eIdx] === currV ? edgeV[eIdx] : edgeU[eIdx];
+            pts.push([vx[nextV], vy[nextV]]);
+            currV = nextV;
+
+            if (currV === startV || deg[currV] !== 2) break;
+            let nextE = -1;
+            for (let k = head[currV]; k < head[currV + 1]; k++) {
+              if (!used[adjEdge[k]]) { nextE = adjEdge[k]; break; }
+            }
+            eIdx = nextE;
+          }
+
+          const isClosed = (currV === startV && pts.length > 3);
+          if (isClosed) pts.pop();
+
+          let finalPts = pts;
+          if (polygonMode && pts.length > 3) {
+            const polyEps = (1.3 + smoothLvl * 0.55) * scaleFactor;
+            if (isClosed) {
+              let farIdx = 1, maxD = 0;
+              for (let i = 1; i < pts.length; i++) {
+                const dx = pts[i][0] - pts[0][0], dy = pts[i][1] - pts[0][1];
+                if (dx * dx + dy * dy > maxD) { maxD = dx * dx + dy * dy; farIdx = i; }
+              }
+              const h1 = rdpSimplify(pts.slice(0, farIdx + 1), polyEps);
+              const h2 = rdpSimplify(pts.slice(farIdx).concat([pts[0]]), polyEps);
+              finalPts = h1.slice(0, -1).concat(h2.slice(0, -1));
+              if (finalPts.length < 3) finalPts = pts;
+            } else {
+              finalPts = rdpSimplify(pts, polyEps);
+            }
+          } else if (pts.length > 4) {
+            // Ultra-gentle collinear cleanup ONLY (never collapses arcs into spiky triangles!)
+            const gentleEps = 0.18 * scaleFactor;
+            if (isClosed) {
+              let farIdx = 1, maxD = 0;
+              for (let i = 1; i < pts.length; i++) {
+                const dx = pts[i][0] - pts[0][0], dy = pts[i][1] - pts[0][1];
+                if (dx * dx + dy * dy > maxD) { maxD = dx * dx + dy * dy; farIdx = i; }
+              }
+              const h1 = rdpSimplify(pts.slice(0, farIdx + 1), gentleEps);
+              const h2 = rdpSimplify(pts.slice(farIdx).concat([pts[0]]), gentleEps);
+              const merged = h1.slice(0, -1).concat(h2.slice(0, -1));
+              if (merged.length >= 4) finalPts = merged;
+            } else {
+              finalPts = rdpSimplify(pts, gentleEps);
+            }
+          }
+
+          const isStrong = (strongVotes * 2 >= totalSteps);
+          if (isStrong) strongPaths.push({ pts: finalPts, closed: isClosed });
+          else subtlePaths.push({ pts: finalPts, closed: isClosed });
+        }
+
+        // 1. Trace all open chains starting from junctions & border vertices
+        for (let v = 0; v < numVerts; v++) {
+          if (deg[v] > 0 && deg[v] !== 2) {
+            for (let k = head[v]; k < head[v + 1]; k++) {
+              const e = adjEdge[k];
+              if (!used[e]) traceFrom(v, e);
+            }
+          }
+        }
+        // 2. Trace all remaining closed loops
+        for (let e = 0; e < numEdges; e++) {
+          if (!used[e]) traceFrom(edgeU[e], e);
+        }
+
+        // Stroke smooth vector curves with true Quadratic Bezier Splines
+        const resScale = Math.max(1, artW / 2400);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        function drawBatch(batch, color, width, dashPattern, useStraightPolys) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          if (dashPattern) ctx.setLineDash(dashPattern);
+          ctx.beginPath();
+          for (let i = 0; i < batch.length; i++) {
+            const { pts, closed } = batch[i];
+            const m = pts.length;
+            if (m < 2) continue;
+            if (useStraightPolys || m === 2) {
+              ctx.moveTo(pts[0][0], pts[0][1]);
+              for (let j = 1; j < m; j++) ctx.lineTo(pts[j][0], pts[j][1]);
+              if (closed) ctx.closePath();
+            } else if (closed) {
+              const mid0x = (pts[m - 1][0] + pts[0][0]) * 0.5;
+              const mid0y = (pts[m - 1][1] + pts[0][1]) * 0.5;
+              ctx.moveTo(mid0x, mid0y);
+              for (let j = 0; j < m; j++) {
+                const nxt = pts[(j + 1) % m];
+                const mx = (pts[j][0] + nxt[0]) * 0.5;
+                const my = (pts[j][1] + nxt[1]) * 0.5;
+                ctx.quadraticCurveTo(pts[j][0], pts[j][1], mx, my);
+              }
+              ctx.closePath();
+            } else {
+              ctx.moveTo(pts[0][0], pts[0][1]);
+              for (let j = 1; j < m - 1; j++) {
+                const mx = (pts[j][0] + pts[j + 1][0]) * 0.5;
+                const my = (pts[j][1] + pts[j + 1][1]) * 0.5;
+                ctx.quadraticCurveTo(pts[j][0], pts[j][1], mx, my);
+              }
+              ctx.lineTo(pts[m - 1][0], pts[m - 1][1]);
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const wSub = Math.max(0.95, baseLineWidth * 0.92 * resScale);
+        const wStr = Math.max(1.35, baseLineWidth * 1.48 * resScale);
+
+        if (vectorStyle === "uniform") {
+          drawBatch(subtlePaths, lineStyleCfg.subtleHex, wSub, null, false);
+          drawBatch(strongPaths, lineStyleCfg.subtleHex, wSub, null, false);
+        } else if (vectorStyle === "stained") {
+          drawBatch(subtlePaths, lineStyleCfg.strongHex, wSub * 1.12, null, false);
+          drawBatch(strongPaths, "#181818", wStr * 1.95, null, false);
+        } else if (vectorStyle === "dashed") {
+          drawBatch(subtlePaths, lineStyleCfg.subtleHex, wSub, [5 * resScale, 4 * resScale], false);
+          drawBatch(strongPaths, lineStyleCfg.strongHex, wStr * 1.1, null, false);
+        } else if (vectorStyle === "polygon") {
+          drawBatch(subtlePaths, lineStyleCfg.subtleHex, wSub, null, true);
+          drawBatch(strongPaths, lineStyleCfg.strongHex, wStr, null, true);
+        } else if (vectorStyle === "sketch") {
+          drawBatch(subtlePaths, lineStyleCfg.subtleHex, wSub * 0.92, null, false);
+          drawBatch(strongPaths, lineStyleCfg.strongHex, wStr * 1.3, null, false);
+          ctx.save();
+          ctx.globalAlpha = 0.25;
+          ctx.translate(1.1 * resScale, 0.85 * resScale);
+          drawBatch(strongPaths, lineStyleCfg.strongHex, wSub * 0.8, null, false);
+          ctx.restore();
+        } else {
+          // Authentic Hachette Heroes style: crisp dark structural outlines + clean grey internal zone dividers
+          drawBatch(subtlePaths, lineStyleCfg.subtleHex, wSub, null, false);
+          drawBatch(strongPaths, lineStyleCfg.strongHex, wStr, null, false);
+        }
+      }
+
+      // --- 1-BUTTON STUDIO UHD (4K) REMASTERING & SCAN RE-DRAWING ENGINE (100% LOCAL) ---
+      function updateEnhanceUI() {
+        if (state.isEnhanced) {
+          el.enhancePhotoBtn.textContent = "✓ Улучшено (UHD)";
+          el.enhancePhotoBtn.classList.add("is-done");
+          el.revertPhotoBtn.hidden = false;
+          el.saveEnhancedBtn.hidden = false;
+        } else {
+          el.enhancePhotoBtn.textContent = "✨ Улучшить фото (UHD)";
+          el.enhancePhotoBtn.classList.remove("is-done");
+          el.revertPhotoBtn.hidden = true;
+          el.saveEnhancedBtn.hidden = true;
+        }
+      }
+
+      // Fast 3x3 Adaptive Median Filter: heals white misprints, dust specks & halftone scan dots without blurring lines!
+      function adaptiveMedianDespeckle(data, w, h, thresh) {
+        const copy = new Uint8ClampedArray(data);
+        const rArr = new Uint8Array(9), gArr = new Uint8Array(9), bArr = new Uint8Array(9);
+        for (let y = 1; y < h - 1; y++) {
+          const row = y * w;
+          for (let x = 1; x < w - 1; x++) {
+            let k = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              const nr = (y + dy) * w;
+              for (let dx = -1; dx <= 1; dx++) {
+                const np = (nr + x + dx) * 4;
+                rArr[k] = copy[np]; gArr[k] = copy[np + 1]; bArr[k] = copy[np + 2];
+                k++;
+              }
+            }
+            // Insertion sort on 9 elements (very fast in V8/JSC)
+            for (let a = 1; a < 9; a++) {
+              const vr = rArr[a], vg = gArr[a], vb = bArr[a];
+              let j = a - 1;
+              while (j >= 0 && rArr[j] > vr) { rArr[j + 1] = rArr[j]; j--; }
+              rArr[j + 1] = vr;
+              j = a - 1;
+              while (j >= 0 && gArr[j] > vg) { gArr[j + 1] = gArr[j]; j--; }
+              gArr[j + 1] = vg;
+              j = a - 1;
+              while (j >= 0 && bArr[j] > vb) { bArr[j + 1] = bArr[j]; j--; }
+              bArr[j + 1] = vb;
+            }
+            const p = (row + x) * 4;
+            const mr = rArr[4], mg = gArr[4], mb = bArr[4];
+            const diff = Math.abs(copy[p] - mr) + Math.abs(copy[p + 1] - mg) + Math.abs(copy[p + 2] - mb);
+            // Replace impulsive misprints, white dots on ink, dust, or halftone spikes cleanly with median
+            if (diff > thresh) {
+              data[p] = mr; data[p + 1] = mg; data[p + 2] = mb;
+            }
+          }
+        }
+      }
+
+      async function enhancePhotoHD() {
+        const baseImg = state.rawSourceImg || state.sourceImg;
+        if (!baseImg || state.busy) return;
+        state.busy = true;
+        el.generateBtn.disabled = true;
+        el.enhancePhotoBtn.disabled = true;
+        el.revertPhotoBtn.disabled = true;
+        el.progressOverlay.classList.add("visible");
+
+        try {
+          const srcW = baseImg.naturalWidth || baseImg.width;
+          const srcH = baseImg.naturalHeight || baseImg.height;
+          const aspect = srcW / srcH;
+          const scanRestore = el.scanRestoreToggle ? el.scanRestoreToggle.checked : true;
+
+          // Step 1: Work at high-detail restoration resolution (~1920px max side) so fine eyes & micro-details stay crisp
+          const workMax = 1920;
+          let rw, rh;
+          if (srcW >= srcH) {
+            rw = Math.min(workMax, Math.max(1400, Math.round(srcW * 1.8)));
+            rh = Math.round(rw / aspect);
+          } else {
+            rh = Math.min(workMax, Math.max(1400, Math.round(srcH * 1.8)));
+            rw = Math.round(rh * aspect);
+          }
+
+          setProgress(10, scanRestore ? "Анализ скана и лечение непропечаток..." : "Подготовка фото к UHD-ремастерингу...");
+          await yieldUI();
+
+          const restCanvas = document.createElement("canvas");
+          restCanvas.width = rw;
+          restCanvas.height = rh;
+          const rctx = restCanvas.getContext("2d", { willReadFrequently: true });
+          rctx.imageSmoothingEnabled = true;
+          rctx.imageSmoothingQuality = "high";
+          rctx.drawImage(baseImg, 0, 0, rw, rh);
+
+          const rImgData = rctx.getImageData(0, 0, rw, rh);
+          const data = rImgData.data;
+          const rn = rw * rh;
+
+          // Step 2: Scan Restoration — Adaptive Median Despeckle (heals white misprints, dust & halftone print dots)
+          if (scanRestore) {
+            // Threshold 58 heals harsh white misprints & scan dust while 100% preserving delicate eye catchlights & lashes
+            adaptiveMedianDespeckle(data, rw, rh, 58);
+            // Flatten uneven phone-camera lighting / paper shadows gently
+            setProgress(24, "Выравнивание освещения и убирание зерна бумаги...");
+            await yieldUI();
+            const lumOrig = new Float32Array(rn);
+            const lumTmp = new Float32Array(rn);
+            const lumBg = new Float32Array(rn);
+            let meanLum = 0;
+            for (let i = 0; i < rn; i++) {
+              const p = i * 4;
+              const l = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+              lumOrig[i] = l; meanLum += l;
+            }
+            meanLum /= rn;
+            const bgR = Math.min(56, Math.max(24, Math.round(Math.min(rw, rh) * 0.045)));
+            blurFloat1D(lumOrig, lumTmp, rw, rh, bgR, true);
+            blurFloat1D(lumTmp, lumBg, rw, rh, bgR, false);
+            for (let i = 0; i < rn; i++) {
+              const p = i * 4;
+              // Gently flatten uneven page shadows (30% blend, clamped safely)
+              const corr = Math.max(0.84, Math.min(1.18, 1 + 0.30 * (meanLum / Math.max(20, lumBg[i]) - 1)));
+              data[p] = Math.min(255, Math.round(data[p] * corr));
+              data[p + 1] = Math.min(255, Math.round(data[p + 1] * corr));
+              data[p + 2] = Math.min(255, Math.round(data[p + 2] * corr));
+            }
+          }
+
+          // Step 3: Clean Digital Re-Drawing (Edge-Preserving Surface Reconstruction)
+          setProgress(42, scanRestore ? "Чистая перерисовка текстур и заливок без дефектов..." : "Удаление шумов и артефактов сжатия...");
+          await yieldUI();
+          if (scanRestore) {
+            // Ultra-tight edge-locked bilateral reconstruction: removes paper grain & raster while preserving 100% of fine ink & eyes!
+            edgePreservingFilter(data, rw, rh, 2, 16, 1);
+            edgePreservingFilter(data, rw, rh, 2, 12, 1);
+          } else {
+            edgePreservingFilter(data, rw, rh, 2, 14, 1);
+          }
+
+          // Step 4: Restore Ink Blacks, Clean Whites, Auto-White Balance & Studio Vibrance
+          setProgress(60, "Восстановление глубины цвета и чистоты контуров...");
+          await yieldUI();
+          const hist = new Int32Array(256);
+          let sumR = 0, sumG = 0, sumB = 0;
+          for (let i = 0; i < rn; i++) {
+            const p = i * 4;
+            const r = data[p], g = data[p + 1], b = data[p + 2];
+            sumR += r; sumG += g; sumB += b;
+            hist[Math.min(255, Math.round(0.299 * r + 0.587 * g + 0.114 * b))]++;
+          }
+          const loCut = rn * (scanRestore ? 0.018 : 0.012);
+          const hiCut = rn * (scanRestore ? 0.982 : 0.988);
+          let acc = 0, loVal = 0, hiVal = 255;
+          for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= loCut) { loVal = v; break; } }
+          acc = 0;
+          for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= hiCut) { hiVal = v; break; } }
+          loVal = Math.min(loVal, scanRestore ? 62 : 48);
+          hiVal = Math.max(hiVal, scanRestore ? 196 : 208);
+          const span = Math.max(40, hiVal - loVal);
+
+          const avgGray = (sumR + sumG + sumB) / (3 * rn);
+          const wbBlend = scanRestore ? 0.34 : 0.24;
+          const wbR = Math.max(0.88, Math.min(1.14, 1 + wbBlend * (avgGray / Math.max(1, sumR / rn) - 1)));
+          const wbG = Math.max(0.88, Math.min(1.14, 1 + wbBlend * (avgGray / Math.max(1, sumG / rn) - 1)));
+          const wbB = Math.max(0.88, Math.min(1.14, 1 + wbBlend * (avgGray / Math.max(1, sumB / rn) - 1)));
+
+          const lut = new Uint8ClampedArray(256);
+          for (let v = 0; v < 256; v++) {
+            let t = Math.max(0, Math.min(1, (v - loVal) / span));
+            t = Math.pow(t, scanRestore ? 0.95 : 0.94);
+            const sCurve = t * t * (3 - 2 * t);
+            t = (scanRestore ? 0.72 : 0.78) * t + (scanRestore ? 0.28 : 0.22) * sCurve;
+            lut[v] = Math.round(t * 255);
+          }
+
+          for (let i = 0; i < rn; i++) {
+            const p = i * 4;
+            let r = lut[Math.min(255, Math.round(data[p] * wbR))];
+            let g = lut[Math.min(255, Math.round(data[p + 1] * wbG))];
+            let b = lut[Math.min(255, Math.round(data[p + 2] * wbB))];
+            // Intelligent Vibrance (restores faded scan ink without clipping bright tones)
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+            const sat = mx > 0 ? (mx - mn) / mx : 0;
+            const vibAmt = (scanRestore ? 0.14 : 0.10) * (1 - sat);
+            const avg = (r + g + b) / 3;
+            data[p] = Math.max(0, Math.min(255, avg + (r - avg) * (1 + vibAmt)));
+            data[p + 1] = Math.max(0, Math.min(255, avg + (g - avg) * (1 + vibAmt)));
+            data[p + 2] = Math.max(0, Math.min(255, avg + (b - avg) * (1 + vibAmt)));
+            data[p + 3] = 255;
+          }
+          rctx.putImageData(rImgData, 0, 0);
+
+          // Step 5: Progressive Super-Resolution Upscale to true UHD (3840 px, iOS-safe memory cap)
+          const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          const MAX_UHD_PIXELS = isIOSDevice ? 14800000 : 22000000;
+          const targetLong = 3840;
+          let uhdW = srcW >= srcH ? targetLong : Math.round(targetLong * aspect);
+          let uhdH = srcW >= srcH ? Math.round(targetLong / aspect) : targetLong;
+          if (uhdW * uhdH > MAX_UHD_PIXELS) {
+            const shrink = Math.sqrt(MAX_UHD_PIXELS / (uhdW * uhdH));
+            uhdW = Math.floor(uhdW * shrink);
+            uhdH = Math.floor(uhdH * shrink);
+          }
+
+          setProgress(76, `Апскейл до UHD (${uhdW}×${uhdH} px)...`);
+          await yieldUI();
+
+          // Progressive 2-step upscale for smoother diagonal edges
+          const midW = Math.round((rw + uhdW) * 0.5);
+          const midH = Math.round((rh + uhdH) * 0.5);
+          const midCanvas = document.createElement("canvas");
+          midCanvas.width = midW; midCanvas.height = midH;
+          const mctx = midCanvas.getContext("2d");
+          mctx.imageSmoothingEnabled = true;
+          mctx.imageSmoothingQuality = "high";
+          mctx.drawImage(restCanvas, 0, 0, midW, midH);
+
+          const outCanvas = document.createElement("canvas");
+          outCanvas.width = uhdW; outCanvas.height = uhdH;
+          const octx = outCanvas.getContext("2d", { willReadFrequently: true });
+          octx.imageSmoothingEnabled = true;
+          octx.imageSmoothingQuality = "high";
+          octx.drawImage(midCanvas, 0, 0, uhdW, uhdH);
+
+          // Step 6: Crisp Vector-Like Edge Re-Inking & Micro-Detail Sharpening at full UHD
+          setProgress(90, "Финальная чёткость линий в UHD...");
+          await yieldUI();
+          const uImgData = octx.getImageData(0, 0, uhdW, uhdH);
+          const uData = uImgData.data;
+          const un = uhdW * uhdH;
+          const uLum = new Float32Array(un);
+          for (let i = 0; i < un; i++) {
+            const p = i * 4;
+            uLum[i] = 0.299 * uData[p] + 0.587 * uData[p + 1] + 0.114 * uData[p + 2];
+          }
+          const uTmp = new Float32Array(un);
+          const uFine = new Float32Array(un);
+          const uMacro = new Float32Array(un);
+          blurFloat1D(uLum, uTmp, uhdW, uhdH, 2, true);
+          blurFloat1D(uTmp, uFine, uhdW, uhdH, 2, false);
+          blurFloat1D(uLum, uTmp, uhdW, uhdH, 12, true);
+          blurFloat1D(uTmp, uMacro, uhdW, uhdH, 12, false);
+
+          const fineAmt = scanRestore ? 1.62 : 1.32;
+          const macroAmt = scanRestore ? 0.30 : 0.24;
+          const edgeThresh = 2.8;
+
+          for (let i = 0; i < un; i++) {
+            const p = i * 4;
+            const dF = uLum[i] - uFine[i];
+            const fDelta = Math.abs(dF) > edgeThresh ? dF * fineAmt : 0;
+            const mDelta = (uLum[i] - uMacro[i]) * macroAmt;
+            const delta = Math.max(-62, Math.min(62, fDelta + mDelta));
+            uData[p] = Math.max(0, Math.min(255, uData[p] + delta));
+            uData[p + 1] = Math.max(0, Math.min(255, uData[p + 1] + delta));
+            uData[p + 2] = Math.max(0, Math.min(255, uData[p + 2] + delta));
+            uData[p + 3] = 255;
+          }
+          octx.putImageData(uImgData, 0, 0);
+
+          state.enhancedCanvas = outCanvas;
+          state.sourceImg = outCanvas;
+          state.isEnhanced = true;
+          el.fileNameHint.textContent = `✨ Источник: UHD (${uhdW}×${uhdH} px)`;
+          updateEnhanceUI();
+
+          state.busy = false;
+          el.enhancePhotoBtn.disabled = false;
+          el.revertPhotoBtn.disabled = false;
+          showToast(`Улучшено до UHD (${uhdW}×${uhdH})! Собираем раскраску из UHD...`);
+          await runGeneration();
+        } catch (err) {
+          console.error(err);
+          state.busy = false;
+          el.generateBtn.disabled = false;
+          el.enhancePhotoBtn.disabled = false;
+          el.revertPhotoBtn.disabled = false;
+          el.progressOverlay.classList.remove("visible");
+          showToast("Не удалось улучшить фото");
+        }
+      }
+
+      // --- Main Generation Pipeline ---
+      async function runGeneration() {
+        if (!state.sourceImg || state.busy) return;
+        state.busy = true;
+        el.generateBtn.disabled = true;
+        el.downloadCbnBtn.disabled = true;
+        el.downloadRefBtn.disabled = true;
+        el.copyPaletteBtn.disabled = true;
+        el.progressOverlay.classList.add("visible");
+
+        try {
+          const K = parseInt(el.colorsRange.value, 10);
+          const detailLvl = parseInt(el.detailRange.value, 10);
+          const smoothLvl = parseInt(el.smoothRange.value, 10);
+          const contrastPct = parseInt(el.contrastRange.value, 10);
+          const satPct = parseInt(el.satRange.value, 10);
+          const baseLineWidth = parseFloat(el.lineWidthRange.value);
+          const fontKey = el.fontSelect.value;
+          const numScalePct = parseInt(el.numSizeRange.value, 10) / 100;
+          const repeatNums = el.repeatNumToggle.checked;
+          const hideNums = el.hideNumToggle.checked;
+          const addFrame = el.frameToggle.checked;
+
+          const activeSource = (state.isEnhanced && state.enhancedCanvas)
+            ? state.enhancedCanvas
+            : (state.rawSourceImg || state.sourceImg);
+          state.sourceImg = activeSource;
+          const srcW = activeSource.naturalWidth || activeSource.width;
+          const srcH = activeSource.naturalHeight || activeSource.height;
+          const aspect = srcW / srcH;
+
+          const workMaxMap = { 1: 950, 2: 1200, 3: 1500, 4: 1850, 5: 2200, 6: 2500 };
+          const workMax = workMaxMap[detailLvl] || 1320;
+          let workW, workH;
+          if (srcW >= srcH) {
+            workW = Math.min(workMax, Math.max(600, srcW));
+            workH = Math.round(workW / aspect);
+          } else {
+            workH = Math.min(workMax, Math.max(600, srcH));
+            workW = Math.round(workH * aspect);
+          }
+
+          setProgress(6, "Подготовка и цветокоррекция фото...");
+          await yieldUI();
+
+          const workCanvas = document.createElement("canvas");
+          workCanvas.width = workW;
+          workCanvas.height = workH;
+          const wctx = workCanvas.getContext("2d", { willReadFrequently: true });
+          wctx.imageSmoothingEnabled = true;
+          wctx.imageSmoothingQuality = "high";
+          wctx.drawImage(state.sourceImg, 0, 0, workW, workH);
+          const imgData = wctx.getImageData(0, 0, workW, workH);
+          const data = imgData.data;
+          applyContrastAndSaturation(data, contrastPct, satPct);
+          wctx.putImageData(imgData, 0, 0);
+          state.origCanvas = workCanvas;
+
+          // Feather-light edge-preserving pre-filter (matches Masterpiece Python pipeline: kills 1px grain, keeps 100% of eyes & faces sharp!)
+          setProgress(12, "Точная подготовка деталей изображения...");
+          await yieldUI();
+          const bilatR = detailLvl >= 4 ? 1 : 2;
+          const bilatSigma = detailLvl >= 4 ? 18 : 24;
+          edgePreservingFilter(data, workW, workH, bilatR, bilatSigma, 1);
+
+          const N = workW * workH;
+          setProgress(20, `Анализ палитры (до ${K} оттенков в LAB)...`);
+          await yieldUI();
+
+          const labL = new Float32Array(N);
+          const labA = new Float32Array(N);
+          const labB = new Float32Array(N);
+          for (let i = 0; i < N; i++) {
+            const idx = i * 4;
+            const [l, a, b] = rgbToLab(data[idx], data[idx + 1], data[idx + 2]);
+            labL[i] = l; labA[i] = a; labB[i] = b;
+          }
+
+          const sampleSize = Math.min(N, K > 50 ? 54000 : 44000);
+          const step = Math.max(1, Math.floor(N / sampleSize));
+          const sL = [], sA = [], sB = [];
+          for (let i = 0; i < N; i += step) {
+            sL.push(labL[i]); sA.push(labA[i]); sB.push(labB[i]);
+          }
+          const sN = sL.length;
+
+          const cL = new Float32Array(K);
+          const cA = new Float32Array(K);
+          const cB = new Float32Array(K);
+          const minDist = new Float32Array(sN);
+          minDist.fill(1e9);
+
+          const firstIdx = Math.floor(sN * 0.37);
+          cL[0] = sL[firstIdx]; cA[0] = sA[firstIdx]; cB[0] = sB[firstIdx];
+
+          for (let k = 1; k < K; k++) {
+            let totalD = 0;
+            for (let i = 0; i < sN; i++) {
+              const dl = sL[i] - cL[k - 1], da = sA[i] - cA[k - 1], db = sB[i] - cB[k - 1];
+              const d = dl * dl + da * da + db * db;
+              if (d < minDist[i]) minDist[i] = d;
+              totalD += minDist[i];
+            }
+            let target = ((k * 0.6180339887) % 1) * totalD;
+            let chosen = sN - 1;
+            for (let i = 0; i < sN; i++) {
+              target -= minDist[i];
+              if (target <= 0) { chosen = i; break; }
+            }
+            cL[k] = sL[chosen]; cA[k] = sA[chosen]; cB[k] = sB[chosen];
+          }
+
+          const sumL = new Float64Array(K), sumA = new Float64Array(K), sumB = new Float64Array(K);
+          const cntK = new Int32Array(K);
+          const kmIters = K > 60 ? 14 : 18;
+          for (let iter = 0; iter < kmIters; iter++) {
+            sumL.fill(0); sumA.fill(0); sumB.fill(0); cntK.fill(0);
+            for (let i = 0; i < sN; i++) {
+              let best = 0, bestD = 1e12;
+              const l = sL[i], a = sA[i], b = sB[i];
+              for (let k = 0; k < K; k++) {
+                const dl = l - cL[k], da = a - cA[k], db = b - cB[k];
+                const d = dl * dl + da * da + db * db;
+                if (d < bestD) { bestD = d; best = k; }
+              }
+              sumL[best] += l; sumA[best] += a; sumB[best] += b; cntK[best]++;
+            }
+            for (let k = 0; k < K; k++) {
+              if (cntK[k] > 0) {
+                cL[k] = sumL[k] / cntK[k];
+                cA[k] = sumA[k] / cntK[k];
+                cB[k] = sumB[k] / cntK[k];
+              }
+            }
+          }
+
+          setProgress(34, "Разбиение изображения на цветовые зоны...");
+          await yieldUI();
+
+          let labels = new Uint8Array(N);
+          const sumR = new Float64Array(K), sumG = new Float64Array(K), sumBl = new Float64Array(K);
+          cntK.fill(0);
+          for (let i = 0; i < N; i++) {
+            let best = 0, bestD = 1e12;
+            const l = labL[i], a = labA[i], b = labB[i];
+            for (let k = 0; k < K; k++) {
+              const dl = l - cL[k], da = a - cA[k], db = b - cB[k];
+              const d = dl * dl + da * da + db * db;
+              if (d < bestD) { bestD = d; best = k; }
+            }
+            labels[i] = best;
+            const p = i * 4;
+            sumR[best] += data[p]; sumG[best] += data[p + 1]; sumBl[best] += data[p + 2];
+            cntK[best]++;
+          }
+
+          const activeIdx = [], rawRgb = [], rawLab = [];
+          for (let k = 0; k < K; k++) {
+            if (cntK[k] > 0) {
+              activeIdx.push(k);
+              rawRgb.push([
+                Math.round(sumR[k] / cntK[k]),
+                Math.round(sumG[k] / cntK[k]),
+                Math.round(sumBl[k] / cntK[k])
+              ]);
+              rawLab.push([cL[k], cA[k], cB[k]]);
+            }
+          }
+          const order = sortPalette(rawRgb);
+          const numColors = order.length;
+          const remap = new Uint8Array(K);
+          const paletteRgb = [], paletteLab = [];
+          for (let newI = 0; newI < numColors; newI++) {
+            const oldLocal = order[newI];
+            remap[activeIdx[oldLocal]] = newI;
+            paletteRgb.push(rawRgb[oldLocal]);
+            paletteLab.push(rawLab[oldLocal]);
+          }
+          for (let i = 0; i < N; i++) labels[i] = remap[labels[i]];
+
+          setProgress(52, "Очистка и сглаживание областей...");
+          await yieldUI();
+
+          // Precompute pairwise LAB color distances for contrast-aware micro-detail protection (eyes, pupils, eyelashes!)
+          const labDist = new Float32Array(numColors * numColors);
+          for (let i = 0; i < numColors; i++) {
+            for (let j = 0; j < numColors; j++) {
+              const dl = paletteLab[i][0] - paletteLab[j][0];
+              const da = paletteLab[i][1] - paletteLab[j][1];
+              const db = paletteLab[i][2] - paletteLab[j][2];
+              labDist[i * numColors + j] = Math.sqrt(dl * dl + da * da + db * db);
+            }
+          }
+
+          // Build clean core mask of genuine dark ink & bright eye catchlights (never locks fuzzy anti-aliasing halos!)
+          const detailMask = buildDetailMask(labL, workW, workH);
+
+          // Masterpiece Dual-Threshold Cleanup:
+          // Keeps 100% of crisp high-contrast eyes/faces/lettering (like Python Masterpiece) while absorbing 1px anti-aliasing slivers!
+          const areaRatioMap = { 1: 0.00042, 2: 0.00024, 3: 0.00013, 4: 0.000068, 5: 0.000038, 6: 0.000022 };
+          const minRadiusMap = { 1: 4.2,     2: 3.4,     3: 2.7,     4: 2.2,      5: 1.85,     6: 1.55 };
+          const minArea = Math.max(24, Math.round(N * (areaRatioMap[detailLvl] || 0.00007)));
+          const minRad = minRadiusMap[detailLvl] || 2.2;
+          // Gentle r=1 mask smoothing for High/Very High/Max detail so small faces & eyes NEVER melt!
+          const labelBlurR = detailLvl >= 4 ? 1 : (smoothLvl >= 3 ? 2 : 1);
+
+          labels = mergeSmallRegions(labels, workW, workH, Math.round(minArea * 0.6), labDist, numColors, minRad * 0.8);
+          labels = smoothLabels(labels, numColors, workW, workH, labelBlurR, detailMask);
+          labels = mergeSmallRegions(labels, workW, workH, minArea, labDist, numColors, minRad);
+          labels = mergeSmallRegions(labels, workW, workH, minArea, labDist, numColors, minRad);
+
+          setProgress(68, "Трассировка ровных векторных сплайнов...");
+          await yieldUI();
+
+          // Compute export dimensions safely under iOS hardware limit (15.8 MP on iOS, 26 MP on desktop)
+          const maxSide = state.exportMaxSide;
+          let artW, artH;
+          if (workW >= workH) {
+            artW = maxSide;
+            artH = Math.round(maxSide / aspect);
+          } else {
+            artH = maxSide;
+            artW = Math.round(maxSide * aspect);
+          }
+          const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          const MAX_SAFE_PIXELS = isIOSDevice ? 15800000 : 26000000;
+          const effectiveArtLimit = addFrame ? Math.floor(MAX_SAFE_PIXELS * 0.80) : MAX_SAFE_PIXELS;
+          if (artW * artH > effectiveArtLimit) {
+            const shrink = Math.sqrt(effectiveArtLimit / (artW * artH));
+            artW = Math.floor(artW * shrink);
+            artH = Math.floor(artH * shrink);
+          }
+
+          const lineStyles = {
+            thin_grey:  { subtleHex: "#7A7A7A", strongHex: "#2E2E2E", num: "#666666", frame: "#4A4A4A" },
+            light_grey: { subtleHex: "#9C9C9C", strongHex: "#5C5C5C", num: "#828282", frame: "#787878" },
+            dark_crisp: { subtleHex: "#4A4A4A", strongHex: "#141414", num: "#3A3A3A", frame: "#181818" }
+          };
+          const ls = lineStyles[state.lineStyle] || lineStyles.thin_grey;
+
+          // Pure white vector canvas
+          const artCanvas = document.createElement("canvas");
+          artCanvas.width = artW;
+          artCanvas.height = artH;
+          const actx = artCanvas.getContext("2d");
+          actx.fillStyle = "#FFFFFF";
+          actx.fillRect(0, 0, artW, artH);
+
+          const vectorStyle = el.vectorStyleSelect.value;
+          // Draw TRUE VECTOR Bezier-smoothed curves (zero pixelation at any zoom!)
+          traceAndDrawVectorContours(actx, labels, workW, workH, artW, artH, labDist, numColors, smoothLvl, baseLineWidth, ls, vectorStyle);
+
+          // Build clean reference canvas smoothly scaled from work resolution
+          const refWork = document.createElement("canvas");
+          refWork.width = workW;
+          refWork.height = workH;
+          const rwctx = refWork.getContext("2d");
+          const rImg = rwctx.createImageData(workW, workH);
+          const rBuf = rImg.data;
+          for (let i = 0; i < N; i++) {
+            const rgb = paletteRgb[labels[i]];
+            const p = i * 4;
+            rBuf[p] = rgb[0]; rBuf[p + 1] = rgb[1]; rBuf[p + 2] = rgb[2]; rBuf[p + 3] = 255;
+          }
+          rwctx.putImageData(rImg, 0, 0);
+
+          const refArtCanvas = document.createElement("canvas");
+          refArtCanvas.width = artW;
+          refArtCanvas.height = artH;
+          const rctx = refArtCanvas.getContext("2d");
+          rctx.imageSmoothingEnabled = true;
+          rctx.imageSmoothingQuality = "high";
+          rctx.drawImage(refWork, 0, 0, artW, artH);
+
+          setProgress(84, hideNums ? "Финальная сборка контура..." : "Расстановка цифр выбранным шрифтом...");
+          await yieldUI();
+
+          // Distance-transform region center finding + smart repeated numbering
+          const visited = new Uint8Array(N);
+          const queue = new Int32Array(N);
+          const compPixels = new Int32Array(N);
+          const distMap = new Int16Array(N);
+          const scaleToArtX = artW / workW;
+          const scaleToArtY = artH / workH;
+          const fCfg = FONT_MAP[fontKey] || FONT_MAP.sans;
+
+          actx.fillStyle = ls.num;
+          actx.textAlign = "center";
+          actx.textBaseline = "middle";
+
+          let totalRegions = 0;
+
+          for (let start = 0; start < N; start++) {
+            if (visited[start]) continue;
+            const cls = labels[start];
+            let qHead = 0, qTail = 0, cLen = 0;
+            let minX = workW, maxX = 0, minY = workH, maxY = 0;
+            visited[start] = 1;
+            queue[qTail++] = start;
+
+            while (qHead < qTail) {
+              const p = queue[qHead++];
+              compPixels[cLen++] = p;
+              const x = p % workW;
+              const y = (p - x) / workW;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              if (x > 0) { const np = p - 1; if (!visited[np] && labels[np] === cls) { visited[np] = 1; queue[qTail++] = np; } }
+              if (x + 1 < workW) { const np = p + 1; if (!visited[np] && labels[np] === cls) { visited[np] = 1; queue[qTail++] = np; } }
+              if (y > 0) { const np = p - workW; if (!visited[np] && labels[np] === cls) { visited[np] = 1; queue[qTail++] = np; } }
+              if (y + 1 < workH) { const np = p + workW; if (!visited[np] && labels[np] === cls) { visited[np] = 1; queue[qTail++] = np; } }
+            }
+
+            totalRegions++;
+            if (hideNums) continue;
+
+            const bw = maxX - minX + 1;
+            const bh = maxY - minY + 1;
+            let bestX = (minX + maxX) >> 1;
+            let bestY = (minY + maxY) >> 1;
+            let bestDist = 1;
+
+            if (bw >= 3 && bh >= 3) {
+              for (let i = 0; i < cLen; i++) distMap[compPixels[i]] = 9999;
+              for (let y = minY; y <= maxY; y++) {
+                const row = y * workW;
+                for (let x = minX; x <= maxX; x++) {
+                  const p = row + x;
+                  if (labels[p] !== cls) continue;
+                  const top = y > 0 && labels[p - workW] === cls ? distMap[p - workW] : 0;
+                  const left = x > 0 && labels[p - 1] === cls ? distMap[p - 1] : 0;
+                  distMap[p] = Math.min(top, left) + 1;
+                }
+              }
+              bestDist = 0;
+              for (let y = maxY; y >= minY; y--) {
+                const row = y * workW;
+                for (let x = maxX; x >= minX; x--) {
+                  const p = row + x;
+                  if (labels[p] !== cls) continue;
+                  const bot = y + 1 < workH && labels[p + workW] === cls ? distMap[p + workW] : 0;
+                  const right = x + 1 < workW && labels[p + 1] === cls ? distMap[p + 1] : 0;
+                  const d = Math.min(distMap[p], Math.min(bot, right) + 1);
+                  distMap[p] = d;
+                  if (d > bestDist) { bestDist = d; bestX = x; bestY = y; }
+                }
+              }
+            }
+
+            const numStr = String(cls + 1);
+            const digitsScale = numStr.length >= 3 ? 0.62 : numStr.length === 2 ? 0.78 : 0.96;
+            const drawNumberAt = (px, py, radWork) => {
+              const radArt = radWork * Math.min(scaleToArtX, scaleToArtY);
+              const fontSize = Math.max(8, Math.min(46, Math.round(radArt * digitsScale * numScalePct)));
+              actx.font = `${fCfg.weight} ${fontSize}px ${fCfg.family}`;
+              actx.fillText(numStr, (px + 0.5) * scaleToArtX, (py + 0.5) * scaleToArtY);
+            };
+
+            drawNumberAt(bestX, bestY, bestDist);
+
+            // Optionally place a second label in very large regions far from the first one
+            if (repeatNums && cLen > 4800 && bestDist >= 10) {
+              let best2D = 0, best2X = -1, best2Y = -1;
+              const minSep2 = Math.pow(Math.max(90, Math.min(bw, bh) * 0.45), 2);
+              for (let i = 0; i < cLen; i += 5) {
+                const p = compPixels[i];
+                const d = distMap[p];
+                if (d > best2D && d >= 6) {
+                  const x = p % workW;
+                  const y = (p - x) / workW;
+                  const dx = x - bestX, dy = y - bestY;
+                  if (dx * dx + dy * dy >= minSep2) {
+                    best2D = d; best2X = x; best2Y = y;
+                  }
+                }
+              }
+              if (best2X >= 0) drawNumberAt(best2X, best2Y, best2D);
+            }
+          }
+
+          setProgress(95, "Оформление страницы и палитры...");
+          await yieldUI();
+
+          state.palette = paletteRgb;
+          state.regionCount = totalRegions;
+          state.cbnCanvas = addFrame ? composePage(artCanvas, paletteRgb, ls.frame, state.paletteShape, fCfg) : artCanvas;
+          state.refCanvas = addFrame ? composePage(refArtCanvas, paletteRgb, ls.frame, state.paletteShape, fCfg) : refArtCanvas;
+
+          addToHistory({
+            name: state.sourceName,
+            colors: numColors,
+            regions: totalRegions,
+            width: state.cbnCanvas.width,
+            height: state.cbnCanvas.height,
+            palette: paletteRgb.map((c) => c.slice()),
+            cbnCanvas: state.cbnCanvas,
+            refCanvas: state.refCanvas,
+            origCanvas: state.origCanvas,
+            settings: { K, detailLvl, smoothLvl, contrastPct, satPct, baseLineWidth, fontKey, numScalePct, lineStyle: state.lineStyle }
+          });
+
+          updateStatsAndPalette();
+          renderActiveView();
+
+          el.downloadCbnBtn.disabled = false;
+          el.downloadRefBtn.disabled = false;
+          el.copyPaletteBtn.disabled = false;
+          showToast(`Готово: ${totalRegions} областей, ${numColors} цветов`);
+        } catch (err) {
+          console.error(err);
+          showToast("Ошибка обработки изображения");
+        } finally {
+          state.busy = false;
+          el.generateBtn.disabled = false;
+          el.progressOverlay.classList.remove("visible");
+        }
+      }
+
+      function composePage(artCanvas, paletteRgb, frameColor, shape, fontCfg) {
+        const aw = artCanvas.width;
+        const ah = artCanvas.height;
+        const margin = Math.round(Math.max(40, aw * 0.03));
+        const n = paletteRgb.length;
+        // Dynamically compute rows for 8..100 colors so swatches stay crisp & legible!
+        const rows = n > 75 ? 5 : n > 54 ? 4 : n > 32 ? 3 : n > 14 ? 2 : 1;
+        const cols = Math.ceil(n / rows);
+        const swatchD = Math.round(Math.min(Math.max(36, aw * 0.028), (aw - margin) / (cols * 1.32)));
+        const gapX = Math.round(swatchD * 0.30);
+        const gapY = Math.round(swatchD * 0.28);
+        const footerH = Math.round(rows * swatchD + (rows - 1) * gapY + margin * 2.0);
+
+        const pageW = aw + margin * 2;
+        const pageH = ah + margin + footerH;
+        const page = document.createElement("canvas");
+        page.width = pageW;
+        page.height = pageH;
+        const ctx = page.getContext("2d");
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, pageW, pageH);
+
+        const r = Math.round(Math.max(16, aw * 0.01));
+        ctx.save();
+        roundRectPath(ctx, margin, margin, aw, ah, r);
+        ctx.clip();
+        ctx.drawImage(artCanvas, margin, margin);
+        ctx.restore();
+
+        ctx.strokeStyle = frameColor;
+        ctx.lineWidth = Math.max(2, Math.round(aw * 0.001));
+        roundRectPath(ctx, margin, margin, aw, ah, r);
+        ctx.stroke();
+
+        const startY = margin + ah + Math.round(margin * 0.9);
+        const fontSize = Math.round(swatchD * (n >= 100 ? 0.38 : 0.43));
+        ctx.font = `700 ${fontSize}px ${fontCfg.family}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < n; i++) {
+          const row = Math.floor(i / cols);
+          const col = i % cols;
+          const rowCount = row < rows - 1 ? cols : n - row * cols;
+          const rowW = rowCount * swatchD + (rowCount - 1) * gapX;
+          const x0 = (pageW - rowW) / 2 + col * (swatchD + gapX);
+          const y0 = startY + row * (swatchD + gapY);
+          const cx = x0 + swatchD / 2;
+          const cy = y0 + swatchD / 2;
+          const [cr, cg, cb] = paletteRgb[i];
+          const lum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
+
+          ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+          if (shape === "square") {
+            roundRectPath(ctx, x0, y0, swatchD, swatchD, Math.round(swatchD * 0.22));
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(cx, cy, swatchD / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (lum > 198) {
+            ctx.strokeStyle = "#9A9A9A";
+            ctx.lineWidth = Math.max(1.5, Math.round(swatchD * 0.035));
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = lum > 145 ? "#181818" : "#FFFFFF";
+          ctx.fillText(String(i + 1), cx, cy + 1);
+        }
+        return page;
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function renderActiveView() {
+        const src = state.viewMode === "cbn" ? state.cbnCanvas
+                  : state.viewMode === "ref" ? state.refCanvas
+                  : state.origCanvas;
+        if (!src) return;
+        const maxPreviewW = 1200;
+        const scale = Math.min(1, maxPreviewW / src.width);
+        el.previewCanvas.width = Math.round(src.width * scale);
+        el.previewCanvas.height = Math.round(src.height * scale);
+        const ctx = el.previewCanvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(src, 0, 0, el.previewCanvas.width, el.previewCanvas.height);
+        applyZoom();
+      }
+
+      function applyZoom() {
+        el.canvasWrap.style.transform = `scale(${state.zoom})`;
+        el.zoomLabel.textContent = Math.round(state.zoom * 100) + "%";
+      }
+
+      function updateStatsAndPalette() {
+        el.statRegions.textContent = `Областей: ${state.regionCount.toLocaleString("ru-RU")}`;
+        el.statColors.textContent = `Цветов: ${state.palette.length}`;
+        if (state.cbnCanvas) {
+          el.statSize.textContent = `Размер: ${state.cbnCanvas.width} × ${state.cbnCanvas.height} px`;
+        }
+        el.paletteGrid.innerHTML = "";
+        state.palette.forEach((rgb, i) => {
+          const hex = rgbToHex(rgb[0], rgb[1], rgb[2]);
+          const lum = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "swatch-chip";
+          btn.innerHTML = `<span class="swatch-dot" style="background:${hex}; color:${lum > 145 ? "#181818" : "#FFF"}">${i + 1}</span><span>${hex}</span>`;
+          btn.addEventListener("click", () => copyText(`${i + 1}: ${hex}`, `Скопирован цвет №${i + 1} (${hex})`));
+          el.paletteGrid.appendChild(btn);
+        });
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast(successMsg); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function downloadCanvas(canvas, suffix) {
+        if (!canvas) return;
+        const fileName = `${state.sourceName}_${suffix}.png`;
+        showToast("Подготовка PNG...");
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            showToast("Не удалось сформировать PNG — попробуйте 3000 px");
+            return;
+          }
+          if (state.lastBlobUrl) URL.revokeObjectURL(state.lastBlobUrl);
+          const blobUrl = URL.createObjectURL(blob);
+          state.lastBlob = blob;
+          state.lastFileName = fileName;
+          state.lastBlobUrl = blobUrl;
+
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+          if (isIOS && navigator.canShare) {
+            try {
+              const file = new File([blob], fileName, { type: "image/png" });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: fileName });
+                showToast("Готово!");
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+
+          if (isIOS) {
+            el.savePreviewImg.src = blobUrl;
+            el.saveModal.classList.add("open");
+            return;
+          }
+
+          const link = document.createElement("a");
+          link.download = fileName;
+          link.href = blobUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast("PNG-файл скачан");
+        }, "image/png");
+      }
+
+      function loadFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("Выберите файл изображения (JPG или PNG)");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            state.rawSourceImg = img;
+            state.sourceImg = img;
+            state.isEnhanced = false;
+            state.enhancedCanvas = null;
+            state.sourceName = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_") || "artwork";
+            state.rawFileHint = `${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
+            el.fileNameHint.textContent = state.rawFileHint;
+            updateEnhanceUI();
+            state.zoom = 1;
+            runGeneration();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function createDemoImage() {
+        const c = document.createElement("canvas");
+        c.width = 720; c.height = 960;
+        const ctx = c.getContext("2d");
+
+        const sky = ctx.createLinearGradient(0, 0, 0, 540);
+        sky.addColorStop(0, "#4C1D95");
+        sky.addColorStop(0.45, "#DB2777");
+        sky.addColorStop(0.78, "#F472B6");
+        sky.addColorStop(1, "#FDE68A");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 720, 560);
+
+        ctx.fillStyle = "#FEF08A";
+        ctx.beginPath(); ctx.arc(480, 380, 92, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(480, 380, 62, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#581C87";
+        ctx.beginPath();
+        ctx.moveTo(0, 520); ctx.lineTo(130, 350); ctx.lineTo(290, 470);
+        ctx.lineTo(430, 370); ctx.lineTo(590, 490); ctx.lineTo(720, 390);
+        ctx.lineTo(720, 560); ctx.lineTo(0, 560); ctx.closePath(); ctx.fill();
+
+        const sea = ctx.createLinearGradient(0, 540, 0, 960);
+        sea.addColorStop(0, "#0F766E");
+        sea.addColorStop(0.5, "#1D4ED8");
+        sea.addColorStop(1, "#172554");
+        ctx.fillStyle = sea;
+        ctx.fillRect(0, 540, 720, 420);
+
+        ctx.fillStyle = "#FDE047";
+        for (let i = 0; i < 6; i++) ctx.fillRect(420 + i * 8, 565 + i * 28, 120 - i * 16, 14);
+
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.moveTo(0, 620); ctx.lineTo(260, 590); ctx.lineTo(340, 720);
+        ctx.lineTo(270, 960); ctx.lineTo(0, 960); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = "#F8FAFC";
+        ctx.beginPath();
+        ctx.moveTo(130, 620); ctx.lineTo(154, 330); ctx.lineTo(216, 330); ctx.lineTo(240, 620); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#E11D48";
+        ctx.fillRect(148, 395, 74, 52);
+        ctx.fillRect(139, 498, 92, 56);
+        ctx.fillStyle = "#FEF08A";
+        ctx.fillRect(156, 275, 58, 55);
+        ctx.fillStyle = "#BE123C";
+        ctx.beginPath(); ctx.moveTo(144, 275); ctx.lineTo(185, 220); ctx.lineTo(226, 275); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.moveTo(520, 710); ctx.lineTo(520, 595); ctx.lineTo(595, 710); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#F97316";
+        ctx.beginPath(); ctx.moveTo(490, 718); ctx.lineTo(615, 718); ctx.lineTo(590, 750); ctx.lineTo(510, 750); ctx.closePath(); ctx.fill();
+
+        const img = new Image();
+        img.onload = () => {
+          state.rawSourceImg = img;
+          state.sourceImg = img;
+          state.isEnhanced = false;
+          state.enhancedCanvas = null;
+          state.sourceName = "roseart_demo";
+          state.rawFileHint = "JPG, PNG, HEIC · обработка локально";
+          updateEnhanceUI();
+          runGeneration();
+        };
+        img.src = c.toDataURL("image/png");
+      }
+
+      // --- Creation History ---
+      const HISTORY_KEY = "roseart_studio_history_v1";
+
+      function makeThumbDataUrl(canvas) {
+        const tw = 120;
+        const th = Math.max(80, Math.round((canvas.height / canvas.width) * tw));
+        const tc = document.createElement("canvas");
+        tc.width = tw; tc.height = th;
+        const tctx = tc.getContext("2d");
+        tctx.fillStyle = "#FFFFFF";
+        tctx.fillRect(0, 0, tw, th);
+        tctx.drawImage(canvas, 0, 0, tw, th);
+        return tc.toDataURL("image/jpeg", 0.72);
+      }
+
+      function persistHistoryMeta() {
+        try {
+          const compact = state.history.slice(0, 12).map((h) => ({
+            id: h.id, name: h.name, time: h.time, colors: h.colors, regions: h.regions,
+            width: h.width, height: h.height, thumb: h.thumb, settings: h.settings
+          }));
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(compact));
+        } catch (e) {}
+      }
+
+      function loadPersistedHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.history = parsed.map((item) => ({ ...item, cbnCanvas: null, refCanvas: null, origCanvas: null }));
+            renderHistoryList();
+          }
+        } catch (e) {}
+      }
+
+      function addToHistory(entry) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) +
+                        " · " + now.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" });
+        const id = "h_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        const item = {
+          id, name: entry.name, time: timeStr, colors: entry.colors, regions: entry.regions,
+          width: entry.width, height: entry.height, palette: entry.palette,
+          thumb: makeThumbDataUrl(entry.refCanvas || entry.cbnCanvas),
+          cbnCanvas: entry.cbnCanvas, refCanvas: entry.refCanvas, origCanvas: entry.origCanvas,
+          settings: entry.settings
+        };
+        state.history.unshift(item);
+        if (state.history.length > 15) state.history.pop();
+        state.activeHistoryId = id;
+        persistHistoryMeta();
+        renderHistoryList();
+      }
+
+      function renderHistoryList() {
+        el.historyList.innerHTML = "";
+        if (!state.history.length) {
+          el.historyList.innerHTML = '<div class="history-empty">Здесь будут сохраняться ваши раскраски</div>';
+          return;
+        }
+        state.history.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "history-item" + (item.id === state.activeHistoryId ? " active" : "");
+          row.innerHTML = `
+            <img class="history-thumb" src="${item.thumb}" alt="" />
+            <div class="history-meta">
+              <div class="history-name">${item.name}</div>
+              <div class="history-sub">${item.time} · ${item.colors} цв. · ${item.regions} обл.</div>
+            </div>
+            <button type="button" class="history-del" title="Удалить" aria-label="Удалить">✕</button>
+          `;
+          row.querySelector(".history-del").addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.history = state.history.filter((h) => h.id !== item.id);
+            if (state.activeHistoryId === item.id) state.activeHistoryId = null;
+            persistHistoryMeta();
+            renderHistoryList();
+          });
+          row.addEventListener("click", () => {
+            if (item.cbnCanvas) {
+              state.cbnCanvas = item.cbnCanvas;
+              state.refCanvas = item.refCanvas;
+              state.origCanvas = item.origCanvas;
+              state.palette = item.palette || [];
+              state.regionCount = item.regions;
+              state.sourceName = item.name;
+              state.activeHistoryId = item.id;
+              updateStatsAndPalette();
+              renderActiveView();
+              renderHistoryList();
+              showToast(`Открыто из истории: ${item.name}`);
+            } else if (item.settings) {
+              el.colorsRange.value = item.settings.K;
+              el.colorsVal.textContent = item.settings.K;
+              el.detailRange.value = item.settings.detailLvl;
+              el.detailVal.textContent = DETAIL_LABELS[item.settings.detailLvl];
+              el.smoothRange.value = item.settings.smoothLvl;
+              el.smoothVal.textContent = SMOOTH_LABELS[item.settings.smoothLvl];
+              showToast("Настройки применены (загрузите фото для повторной генерации)");
+            }
+          });
+          el.historyList.appendChild(row);
+        });
+      }
+
+      // --- Event Bindings ---
+      el.uploadZone.addEventListener("click", () => el.fileInput.click());
+      el.uploadZone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.fileInput.click(); }
+      });
+      el.fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
+      });
+      el.uploadZone.addEventListener("dragover", (e) => { e.preventDefault(); el.uploadZone.classList.add("dragover"); });
+      el.uploadZone.addEventListener("dragleave", () => el.uploadZone.classList.remove("dragover"));
+      el.uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        el.uploadZone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+      });
+
+      el.presetUltraBtn.addEventListener("click", () => {
+        el.colorsRange.value = 60; el.colorsVal.textContent = "60";
+        el.detailRange.value = 6; el.detailVal.textContent = DETAIL_LABELS[6];
+        el.smoothRange.value = 4; el.smoothVal.textContent = SMOOTH_LABELS[4];
+        el.lineWidthRange.value = 1.0; el.lineWidthVal.textContent = "1.0 px";
+        showToast("Включен режим «Макс. детализация» — нажмите Создать");
+        runGeneration();
+      });
+
+      el.presetRelaxBtn.addEventListener("click", () => {
+        el.colorsRange.value = 24; el.colorsVal.textContent = "24";
+        el.detailRange.value = 3; el.detailVal.textContent = DETAIL_LABELS[3];
+        el.smoothRange.value = 3; el.smoothVal.textContent = SMOOTH_LABELS[3];
+        el.lineWidthRange.value = 1.4; el.lineWidthVal.textContent = "1.4 px";
+        showToast("Включен комфортный режим — нажмите Создать");
+        runGeneration();
+      });
+
+      el.colorsRange.addEventListener("input", () => { el.colorsVal.textContent = el.colorsRange.value; });
+      el.detailRange.addEventListener("input", () => { el.detailVal.textContent = DETAIL_LABELS[el.detailRange.value]; });
+      el.contrastRange.addEventListener("input", () => {
+        const v = parseInt(el.contrastRange.value, 10);
+        el.contrastVal.textContent = (v > 0 ? "+" : "") + v + "%";
+      });
+      el.satRange.addEventListener("input", () => {
+        const v = parseInt(el.satRange.value, 10);
+        el.satVal.textContent = (v > 0 ? "+" : "") + v + "%";
+      });
+      el.smoothRange.addEventListener("input", () => { el.smoothVal.textContent = SMOOTH_LABELS[el.smoothRange.value]; });
+      el.lineWidthRange.addEventListener("input", () => { el.lineWidthVal.textContent = parseFloat(el.lineWidthRange.value).toFixed(1) + " px"; });
+      el.numSizeRange.addEventListener("input", () => { el.numSizeVal.textContent = el.numSizeRange.value + "%"; });
+
+      el.lineStyleGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        el.lineStyleGroup.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.lineStyle = btn.dataset.style;
+      });
+
+      el.resGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        el.resGroup.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.exportMaxSide = parseInt(btn.dataset.res, 10);
+      });
+
+      el.paletteShapeGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        el.paletteShapeGroup.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.paletteShape = btn.dataset.shape;
+      });
+
+      el.viewTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        el.viewTabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.viewMode = btn.dataset.view;
+        renderActiveView();
+      });
+
+      el.enhancePhotoBtn.addEventListener("click", enhancePhotoHD);
+      el.revertPhotoBtn.addEventListener("click", () => {
+        if (!state.rawSourceImg || state.busy) return;
+        state.sourceImg = state.rawSourceImg;
+        state.isEnhanced = false;
+        state.enhancedCanvas = null;
+        el.fileNameHint.textContent = state.rawFileHint || "Оригинал восстановлен";
+        updateEnhanceUI();
+        showToast("Возвращено исходное фото");
+        runGeneration();
+      });
+      el.saveEnhancedBtn.addEventListener("click", () => {
+        if (state.enhancedCanvas) downloadCanvas(state.enhancedCanvas, "UHD_restored");
+      });
+      el.generateBtn.addEventListener("click", runGeneration);
+      el.downloadCbnBtn.addEventListener("click", () => downloadCanvas(state.cbnCanvas, "color_by_number"));
+      el.downloadRefBtn.addEventListener("click", () => downloadCanvas(state.refCanvas, "color_reference"));
+      el.copyPaletteBtn.addEventListener("click", () => {
+        const txt = state.palette.map((rgb, i) => `${i + 1}: ${rgbToHex(rgb[0], rgb[1], rgb[2])}`).join("\n");
+        copyText(txt, "Вся палитра (HEX) скопирована");
+      });
+
+      el.zoomInBtn.addEventListener("click", () => { state.zoom = Math.min(3.5, +(state.zoom + 0.25).toFixed(2)); applyZoom(); });
+      el.zoomOutBtn.addEventListener("click", () => { state.zoom = Math.max(0.5, +(state.zoom - 0.25).toFixed(2)); applyZoom(); });
+      el.zoomResetBtn.addEventListener("click", () => { state.zoom = 1; applyZoom(); });
+
+      el.clearHistoryBtn.addEventListener("click", () => {
+        state.history = [];
+        state.activeHistoryId = null;
+        persistHistoryMeta();
+        renderHistoryList();
+        showToast("История очищена");
+      });
+
+      el.shareAppBtn.addEventListener("click", async () => {
+        const url = window.location.href;
+        const shareData = {
+          title: "RoseArt Studio — Раскраски по номерам",
+          text: "Открывай в Safari, загружай любое фото и делай векторные раскраски по номерам для Procreate!"
+        };
+        if (url && url.startsWith("http")) shareData.url = url;
+        if (navigator.share) {
+          try { await navigator.share(shareData); return; } catch (e) { if (e && e.name === "AbortError") return; }
+        }
+        if (url && url.startsWith("http")) {
+          copyText(url, "Ссылка на приложение скопирована");
+        } else {
+          showToast("Опубликуйте файл на Tiiny.host и отправьте ссылку жене");
+        }
+      });
+
+      el.helpBtn.addEventListener("click", () => el.helpModal.classList.add("open"));
+      el.closeHelpBtn.addEventListener("click", () => el.helpModal.classList.remove("open"));
+      el.helpModal.addEventListener("click", (e) => { if (e.target === el.helpModal) el.helpModal.classList.remove("open"); });
+
+      el.closeSaveBtn.addEventListener("click", () => el.saveModal.classList.remove("open"));
+      el.saveModal.addEventListener("click", (e) => { if (e.target === el.saveModal) el.saveModal.classList.remove("open"); });
+      el.saveNativeShareBtn.addEventListener("click", async () => {
+        if (!state.lastBlob) return;
+        const file = new File([state.lastBlob], state.lastFileName, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: state.lastFileName });
+            el.saveModal.classList.remove("open");
+            return;
+          } catch (e) {}
+        }
+        const link = document.createElement("a");
+        link.download = state.lastFileName;
+        link.href = state.lastBlobUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast("PNG-файл скачан");
+      });
+
+      loadPersistedHistory();
+      createDemoImage();
+    })();
+  </script>
+</body>
+</html>

@@ -1167,17 +1167,19 @@
   </div>
 
   <div id="saveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
-    <div class="modal" style="max-width: 520px; text-align: center;">
-      <h2 id="saveTitle" style="margin-bottom: 6px;">Сохранение на iPhone / iPad</h2>
-      <p style="font-size: 13px; color: var(--muted); margin: 0 0 12px;">
-        Нажмите и удерживайте картинку ниже → <strong>«Сохранить в Фото»</strong> или нажмите кнопку ниже.
+    <div class="modal" style="max-width: 540px; text-align: center;">
+      <h2 id="saveTitle" style="margin-bottom: 4px;">Готовый PNG для iPad / iPhone</h2>
+      <p id="saveMetaHint" style="font-size: 12px; font-weight: 700; color: #be185d; margin: 0 0 6px;"></p>
+      <p style="font-size: 13px; color: var(--muted); margin: 0 0 10px;">
+        Нажмите <strong>«Поделиться / В Procreate»</strong> или удерживайте пальцем картинку ниже → <strong>«Сохранить в Фото»</strong>.
       </p>
-      <div style="max-height: 55vh; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; margin-bottom: 12px;">
-        <img id="savePreviewImg" alt="Готовая раскраска PNG" style="display: block; max-width: 100%; height: auto; margin: 0 auto;" />
+      <div style="max-height: 50vh; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; margin-bottom: 12px; -webkit-touch-callout: default;">
+        <img id="savePreviewImg" alt="Готовая раскраска PNG" style="display: block; max-width: 100%; height: auto; margin: 0 auto; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto;" />
       </div>
-      <div class="export-row">
-        <button id="saveNativeShareBtn" class="btn btn-primary" type="button">Поделиться / В Procreate</button>
-        <button id="closeSaveBtn" class="btn btn-secondary" type="button">Закрыть</button>
+      <div class="export-row" style="flex-wrap: wrap;">
+        <button id="saveNativeShareBtn" class="btn btn-primary" type="button" style="flex: 1 1 180px;">Поделиться / В Procreate</button>
+        <a id="saveDirectLink" class="btn btn-secondary" href="#" download="artwork.png" style="flex: 1 1 130px; text-decoration: none;">⬇ Скачать файл</a>
+        <button id="closeSaveBtn" class="btn btn-secondary" type="button" style="flex: 0 0 auto;">Закрыть</button>
       </div>
     </div>
   </div>
@@ -1269,6 +1271,8 @@
         closeHelpBtn: document.getElementById("closeHelpBtn"),
         saveModal: document.getElementById("saveModal"),
         savePreviewImg: document.getElementById("savePreviewImg"),
+        saveMetaHint: document.getElementById("saveMetaHint"),
+        saveDirectLink: document.getElementById("saveDirectLink"),
         saveNativeShareBtn: document.getElementById("saveNativeShareBtn"),
         closeSaveBtn: document.getElementById("closeSaveBtn"),
         toast: document.getElementById("toast")
@@ -2801,51 +2805,87 @@
         document.body.removeChild(ta);
       }
 
-      function downloadCanvas(canvas, suffix) {
+      function canvasToBlobWithTimeout(canvas, timeoutMs) {
+        return new Promise((resolve) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) { settled = true; resolve(null); }
+          }, timeoutMs || 6500);
+          try {
+            canvas.toBlob((blob) => {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                resolve(blob || null);
+              }
+            }, "image/png");
+          } catch (e) {
+            if (!settled) { settled = true; clearTimeout(timer); resolve(null); }
+          }
+        });
+      }
+
+      async function downloadCanvas(canvas, suffix) {
         if (!canvas) return;
         const fileName = `${state.sourceName}_${suffix}.png`;
         showToast("Подготовка PNG...");
-        canvas.toBlob(async (blob) => {
-          if (!blob) {
-            showToast("Не удалось сформировать PNG — попробуйте 3000 px");
-            return;
+        await yieldUI();
+
+        let exportCanvas = canvas;
+        let blob = await canvasToBlobWithTimeout(exportCanvas, 6500);
+
+        // Automatic iPad RAM safety fallback: if huge canvas toBlob failed/timed out, cleanly scale to 3200px and retry!
+        if (!blob) {
+          const maxSide = Math.max(canvas.width, canvas.height);
+          if (maxSide > 3200) {
+            const sc = 3200 / maxSide;
+            const tmp = document.createElement("canvas");
+            tmp.width = Math.round(canvas.width * sc);
+            tmp.height = Math.round(canvas.height * sc);
+            const tctx = tmp.getContext("2d");
+            tctx.imageSmoothingEnabled = true;
+            tctx.imageSmoothingQuality = "high";
+            tctx.drawImage(canvas, 0, 0, tmp.width, tmp.height);
+            exportCanvas = tmp;
+            blob = await canvasToBlobWithTimeout(exportCanvas, 6500);
           }
-          if (state.lastBlobUrl) URL.revokeObjectURL(state.lastBlobUrl);
-          const blobUrl = URL.createObjectURL(blob);
-          state.lastBlob = blob;
-          state.lastFileName = fileName;
-          state.lastBlobUrl = blobUrl;
+        }
 
-          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-                        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (!blob) {
+          showToast("Не удалось создать PNG — выберите разрешение 3000 px");
+          return;
+        }
 
-          if (isIOS && navigator.canShare) {
-            try {
-              const file = new File([blob], fileName, { type: "image/png" });
-              if (navigator.canShare({ files: [file] })) {
-                await navigator.share({ files: [file], title: fileName });
-                showToast("Готово!");
-                return;
-              }
-            } catch (err) {
-              if (err && err.name === "AbortError") return;
-            }
-          }
+        if (state.lastBlobUrl) URL.revokeObjectURL(state.lastBlobUrl);
+        const blobUrl = URL.createObjectURL(blob);
+        state.lastBlob = blob;
+        state.lastFileName = fileName;
+        state.lastBlobUrl = blobUrl;
 
-          if (isIOS) {
-            el.savePreviewImg.src = blobUrl;
-            el.saveModal.classList.add("open");
-            return;
-          }
+        const isTouchApple = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                             (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ||
+                             Boolean(window.navigator.standalone);
 
-          const link = document.createElement("a");
-          link.download = fileName;
-          link.href = blobUrl;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showToast("PNG-файл скачан");
-        }, "image/png");
+        if (isTouchApple) {
+          // On iPad/iPhone (especially Home Screen PWA), NEVER auto-call navigator.share after async toBlob
+          // because WebKit expires the gesture or hangs. Open the Save Modal immediately with fresh-tap Share & Long-Press!
+          const mb = (blob.size / (1024 * 1024)).toFixed(1);
+          el.saveMetaHint.textContent = `${exportCanvas.width} × ${exportCanvas.height} px · ${mb} МБ`;
+          el.savePreviewImg.src = blobUrl;
+          el.saveDirectLink.href = blobUrl;
+          el.saveDirectLink.download = fileName;
+          el.saveModal.classList.add("open");
+          showToast("PNG готов — выберите способ сохранения");
+          return;
+        }
+
+        const link = document.createElement("a");
+        link.download = fileName;
+        link.href = blobUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast("PNG-файл скачан");
       }
 
       function loadFile(file) {
